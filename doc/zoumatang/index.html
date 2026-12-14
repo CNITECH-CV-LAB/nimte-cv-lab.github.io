@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#143c35">
+<meta name="description" content="沿宁波走马塘村的荷塘向西，走进陈氏宗祠与进士文化主题馆。查看三维模型、步行路线、实拍影像和细节对照。">
+<title>走马塘 · 古村漫游</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183e36;--paper:#f8f6ee;--rust:#a33e27}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
+button{cursor:pointer;font:inherit;background:none;border:none;color:inherit}
+.wrap{width:min(91%,1370px);margin:auto}
+header,nav,.brand,.controls,.row,.links,.intro{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{min-height:78px}nav{gap:clamp(16px,3vw,48px);font-size:15px}
+.brand{gap:12px;letter-spacing:.13em;font-weight:600}
+.seal{background:var(--rust);color:ivory;border:3px double var(--paper);font:23px/1.25 serif;padding:3px 6px;border-radius:6px;letter-spacing:0}
+h1,h2,h3{font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;font-weight:600;margin:0;line-height:1.3}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#19392f;color:#fffef4;min-height:clamp(510px,67svh,790px);display:grid;align-items:center}
+.hero img,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 59%;z-index:-2}
+.shade{z-index:-1;background:linear-gradient(90deg,#092920e6 0%,#112b2290 32%,#13261d09 74%),linear-gradient(0deg,#061d16ac,transparent 21%)}
+.hero .copy{padding:64px 0 92px 3%}
+.kicker{display:flex;align-items:center;gap:15px;letter-spacing:.28em;font-size:14px}
+.kicker:before{content:"";width:39px;border-top:1px solid}
+h1{font-size:clamp(64px,7.8vw,120px);letter-spacing:.16em;margin:16px 0}
+.copy p{font-size:clamp(15px,1.35vw,20px);letter-spacing:.04em;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 12px}
+.actions a{padding:12px 26px;display:flex;align-items:center;gap:24px;border:1px solid #ffffffab;border-radius:5px;background:#16302b73;font-weight:550}
+.actions a:first-child{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.actions a:hover{background:var(--rust);color:white;border-color:var(--rust);text-decoration:none}
+.copy small{font-size:13px;color:#f4f2e7}
+.controls{position:absolute;bottom:24px;right:4.5%;gap:12px;font-size:14px}
+.controls span{padding-right:10px;letter-spacing:.09em}
+.controls button{font-size:23px;line-height:1;border:1px solid #ffffffb0;border-radius:50%;width:43px;height:43px;display:grid;place-content:center}
+.controls button:hover{background:#ffffff30}
+section.wrap{padding:54px 0}
+h2{font-size:clamp(26px,2.5vw,38px);letter-spacing:.08em}
+.row>a,.sources a{color:var(--rust);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.7vw,29px);margin-top:24px}
+.grid img{aspect-ratio:1.68;width:100%;object-fit:cover;display:block;border-radius:4px}
+.grid a:hover img{filter:brightness(1.1)}
+h3{font-size:clamp(17px,1.8vw,24px);margin-top:15px}
+h3 span{font:italic 17px Georgia,serif;color:var(--rust);margin-right:12px}
+.grid small{color:#657368;font-size:14px;display:block;margin-top:6px}
+.sources{border-top:1px solid #c6cdc3}
+.links{margin-top:25px;justify-content:start;gap:10px 32px;flex-wrap:wrap}
+.sources p{color:#51655e;font-size:14px;max-width:950px}
+footer{background:var(--ink);color:#f2efdc;font-size:13px;padding:20px 0;letter-spacing:.08em}
+@media(max-width:760px){
+header{min-height:66px}.brand{font-size:14px;letter-spacing:0;gap:6px}.seal{font-size:19px;padding:3px 5px}nav{font-size:13px;gap:12px}
+.hero{min-height:535px}.hero .copy{padding:126px 0 96px}
+.shade{background:linear-gradient(0deg,#041d17ec,#0a211c88 58%,#12342811)}
+.actions a{padding:11px 17px;font-size:15px;gap:13px}.actions{margin-top:25px}
+.copy small{font-size:12px}.controls{bottom:20px}.controls button{height:39px;width:39px}
+.grid{grid-template-columns:1fr 1fr;gap:25px 13px}.grid small{font-size:12px}
+section.wrap{padding:35px 0}h3 span{font-size:13px;margin-right:5px}h3{margin-top:10px}
+.row>a{font-size:13px}.links{gap:12px 18px}.intro{font-size:12px}
+}
+@media(max-width:480px){nav a:first-child{display:none}.copy p{max-width:19em}.grid img{aspect-ratio:1.42}.intro{letter-spacing:0}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="brand" href="index.html"><span class="seal">甬</span>走马塘古村</a>
+<nav aria-label="站点导航"><a href="#visit">沿途景点</a><a href="References.html?compare#5-1">实景对照</a><a href="Walk.html">步行影像</a><a href="#sources">建模记录</a></nav>
+</header>
+<main>
+<section class="hero" aria-label="古村景观">
+<img id="hero" src="views/lotus.jpg" alt="荷塘北岸临水古宅的三维渲染" fetchpriority="high">
+<div class="shade"></div>
+<div class="wrap copy">
+<div class="kicker">浙江宁波 · 鄞州姜山</div>
+<h1>走马塘</h1>
+<p>从村口沿荷塘向西，走进陈氏宗祠与进士文化主题馆。</p>
+<div class="actions"><a href="Zoumatang.html">进入三维漫游 <span>→</span></a><a href="Zoumatang.html?lite#atlas">轻量导览 <span>↗</span></a></div>
+<small>完整模型约 219 MiB，手机或慢速网络建议先看轻量导览。</small>
+</div>
+<div class="controls"><span id="caption" aria-live="polite">01 / 05　荷塘北岸</span>
+<button type="button" aria-label="上一幅" id="prev">←</button><button type="button" aria-label="下一幅" id="next">→</button></div>
+</section>
+<section class="wrap" id="visit">
+<div class="row"><h2>沿途景点</h2><a href="Zoumatang.html?lite#atlas">查看全线地图　↗</a></div>
+<div class="grid">
+<a href="Zoumatang.html?lite#entry"><img src="views/entry.jpg" alt="村口牌坊与向导小禾" loading="lazy"><h3><span>01</span>村口牌坊</h3><small>游客服务中心与入村桥</small></a>
+<a href="Zoumatang.html?lite#pondwalk"><img src="views/pondwalk.jpg" alt="荷塘边的石板路" loading="lazy"><h3><span>02</span>荷花池</h3><small>三段荷塘、石桥与进士广场</small></a>
+<a href="Zoumatang.html?lite#ancestors"><img src="views/altar.jpg" alt="遗忠堂的朱漆神龛" loading="lazy"><h3><span>03</span>陈氏宗祠</h3><small>天井、遗忠堂与彩塑</small></a>
+<a href="Zoumatang.html?lite#exhibit"><img src="views/exhibit.jpg" alt="进士文化主题馆的展陈" loading="lazy"><h3><span>04</span>进士文化主题馆</h3><small>展墙、科考与宗谱</small></a>
+</div>
+</section>
+<section class="wrap sources" id="sources">
+<div class="row"><h2>建模记录</h2><a href="References.html?compare#8-13">实拍与模型　↗</a></div>
+<div class="links"><a href="Compare.html">荷塘初稿对比</a><a href="Restoration.html">村口贴图</a><a href="Botany.html">树木与灌木</a><a href="Carvings.html">宗祠彩塑</a><a href="Lettering.html">匾额与题字</a><a href="Catalog.html">高清贴图图录</a></div>
+<p>模型参考现场导览图、步行影像与公开照片制作。建筑尺寸、植物和人物细节为近似复原。部分模糊贴图使用 GPT Image 补绘，神主、说明牌及馆内展陈为示意。路线和距离仅供虚拟游览参考。</p>
+<p>实拍影像与照片的作者和原始链接见<a href="References.html#1-1">实景参照页</a>。三维展示使用 Three.js。</p>
+</section>
+</main>
+<footer><div class="wrap intro"><span>走马塘 · 古村漫游</span><a href="#">回到顶部 ↑</a></div></footer>
+<script>
+const scenes=[['lotus','荷塘北岸'],['entry','村口牌坊'],['detail','临水古宅'],['courtyard','宗祠天井'],['ancestors','龛内双像']];
+let current=0;
+function step(direction){
+ current=(current+direction+scenes.length)%scenes.length;
+ const [key,name]=scenes[current],img=document.getElementById('hero');
+ img.src='views/'+key+'.jpg';img.alt=name+'的三维渲染';
+ document.getElementById('caption').textContent='0'+(current+1)+' / 05　'+name;
+}
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+</script>
+</body></html>
