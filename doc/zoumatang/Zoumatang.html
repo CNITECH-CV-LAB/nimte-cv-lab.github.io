@@ -30,7 +30,6 @@ summary::after{content:"⌄";display:inline-block;margin-left:6px;transform:tran
 details[open] summary::after{transform:rotate(180deg)}
 #tools{position:absolute;top:calc(100% + 8px);right:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px;width:224px;border-radius:16px;max-height:calc(100dvh - 85px);overflow:auto}
 #tools a{padding:8px;text-align:center;color:var(--jade)}
-#tools select{grid-column:1/-1;max-width:none;width:100%;font-size:13px}
 #tools button{grid-column:1/-1;background:#e9eee7;padding:9px 6px}
 #tools button:hover{background:#d6e8dd}
 body.flat #change,body.print #openMap{display:none}
@@ -66,6 +65,7 @@ select{padding:9px 5px;border-radius:9px;background:#e9eee7;font-size:14px;max-w
 #walker{border-radius:50%;padding:0;overflow:hidden;width:35px;height:35px;border:2px solid #ffcd6e}
 #walker img{width:100%;height:100%}
 main.zoomable :is(canvas,#still){cursor:zoom-in;touch-action:none;user-select:none}
+main.zoomable :is(canvas,#still):active{cursor:grabbing}
 @media(max-width:1000px){
  #panel{gap:4px}#panel button:not(#host){padding:7px}
  select{max-width:112px}
@@ -116,13 +116,13 @@ body.piloting main{height:100%;touch-action:none;user-select:none}
 body.piloting main canvas{cursor:grab;touch-action:none}
 body.piloting main canvas:active{cursor:grabbing}
 body.piloting #modes{top:18px}
-#places{left:22px;top:69px;padding:4px 7px 4px 13px}
-#jump{background:transparent;font-size:13px;max-width:132px;padding:5px 0}
+#places{left:22px;top:69px;padding:4px 7px 4px 5px;gap:5px}
 #homePose{font-size:19px;padding:3px 8px;line-height:24px}
 #radar{top:18px;right:22px;display:block;padding:5px;border-radius:17px;cursor:zoom-in}
 #mapShade{position:fixed;inset:0;background:#102a2766;z-index:6}
 #radar[aria-expanded=true]{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);z-index:7;cursor:zoom-out}
-#radar[aria-expanded=true] #localMap{width:min(90vw,150dvh,880px);height:auto}
+#radar[aria-expanded=true] #localMap{width:min(90vw,150dvh,880px);height:auto;touch-action:none;user-select:none;cursor:grab}
+#radar[aria-expanded=true] #localMap:active{cursor:grabbing}
 #radar[aria-expanded=true]>span{font-size:14px;padding:8px}
 #radar[aria-expanded=true] #here{max-width:52vw}
 #mapAction{color:var(--jade);font-weight:600}
@@ -152,7 +152,6 @@ body.piloting #modes{top:18px}
  #localMap{width:126px;height:65px}
  #here{max-width:64px}
  #radar>span{font-size:10px}
- #jump{max-width:100px}
 }
 @media(max-height:560px){#modes{top:6px}}
 @media(max-height:560px) and (max-width:840px){body:not(.piloting) #modes{top:6px}body:not(.piloting) header{display:none}}
@@ -174,11 +173,10 @@ body.piloting #modes{top:18px}
  #touchHelp{display:block;font-size:11px;padding:5px 11px;bottom:6px}
  #boundary{bottom:155px}
 }
-#places{padding-left:5px;gap:5px}
 #navigate{background:var(--jade);color:white;border-radius:19px;padding:7px 8px 7px 12px;font-size:13px;width:115px}
 #navigate option{background:var(--paper);color:var(--ink)}
 body.flying #navigate{display:none}
-body.flying #places{padding-left:13px}
+body.flying #places{padding:4px}
 #directions{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:4;
  display:flex;align-items:center;gap:10px;max-width:96%;padding:9px 7px 9px 11px;
  border-radius:18px;background:var(--paper);box-shadow:0 3px 20px #10281f26}
@@ -197,7 +195,6 @@ body.flying #places{padding-left:13px}
  #directions{top:114px}
  #places{gap:2px}
  #navigate{font-size:12px;padding:6px 4px 6px 7px;width:90px}
- #jump{font-size:12px;width:74px}
  #homePose{padding:3px 5px}
 }
 @media(max-width:520px){
@@ -209,7 +206,7 @@ body.flying #places{padding-left:13px}
  #autoWalk{font-size:12px;padding:8px 10px}
  #stopNav{padding:4px}
 }
-@media(max-width:370px){#navigate{width:76px}#jump{width:66px}#homePose{padding:3px}}
+@media(max-width:370px){#navigate{width:76px}#homePose{padding:3px}}
 @media(max-height:560px) and (min-width:621px) and (max-width:970px){#directions{top:auto;bottom:60px;transform:translateX(-50%) scale(.85)}}
 
 </style>
@@ -221,7 +218,6 @@ body.flying #places{padding-left:13px}
 <button id="openMap" aria-pressed="false">地图</button>
 <details id="more"><summary>更多</summary>
 <div id="tools">
-<select id="viewPlace" aria-label="切换景点"><option value="">切换景点</option></select>
 <button id="change">看渲染图</button>
 <a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a></div></details>
 </aside>
@@ -233,7 +229,6 @@ body.flying #places{padding-left:13px}
 <section id="pilot" aria-label="手动漫游" hidden>
  <div id="places">
   <select id="navigate" aria-label="选择步行导航目的地"><option value="">导航至景点</option></select>
-  <select id="jump" aria-label="快速跳转到景点"><option value="">快速跳转</option></select>
   <button id="homePose" title="回到出发点并重置朝向" aria-label="回到出发点">↺</button>
  </div>
  <div id="directions" hidden>
@@ -5279,7 +5274,6 @@ $('#collapse').onclick=()=>{routePanel(false);overlay()};
 function populate(){
  $('#notice a')?.remove();
  for(const [id,[name,,,text]] of Object.entries(stops)){
-   viewPlace.add(new Option(name,id));
    to.add(new Option(name,id));from.add(new Option(name,id));
    let button=document.createElement('button');button.className='poi';button.textContent=name;
    button.title=text+' 点击前往';button.dataset.stop=id;
@@ -5791,13 +5785,18 @@ const pilot=(()=>{
 ;
  const motion=makeMotion(footprint);
  const navigation=makeWalkGuide(footprint,requestDraw);
- const menu=$('#modes'), panel=$('#pilot'),jump=$('#jump'),pad=$('#stick');
+ const menu=$('#modes'), panel=$('#pilot'),pad=$('#stick');
  const ctx=$('#localMap').getContext('2d');
  const radar=$('#radar'),shade=$('#mapShade');
+ // A detached map center stays fixed while the walker or drone moves.
+ let mapCenter=null,drag=null,dragged=false;
+ const radarZoom=()=>state.kind==='walk'?5.7:clamp(130/state.height,1.25,4.4);
  function expandRadar(open){
+   mapCenter=drag=null;
+   dragged=false;
    shade.hidden=!open;
    radar.setAttribute('aria-expanded',String(open));
-   radar.title=open?'收起小地图':'放大小地图';
+   radar.title=open?'拖动查看，轻点收起':'放大小地图';
    $('#mapAction').textContent=open?'收起':'放大';
    // Draw the same live route at higher resolution when expanded.
    const scale=open?3:1;
@@ -5805,7 +5804,42 @@ const pilot=(()=>{
    ctx.setTransform(scale,0,0,scale,0,0);
    if(active())drawMap();
  }
- radar.onclick=()=>expandRadar(shade.hidden);
+ radar.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   dragged=false;
+   if(shade.hidden||e.target!==ctx.canvas)return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+   ctx.canvas.setPointerCapture(e.pointerId);
+ };
+ function moveRadar(e){
+   if(drag?.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!dragged&&Math.hypot(dx,dy)<6)return;
+   dragged=true;
+   const rect=ctx.canvas.getBoundingClientRect(),zoom=radarZoom();
+   const center=mapCenter||state;
+   // Match the logical canvas size at every display density. Allow the
+   // camera to start just outside the terrain at the edge of a flight.
+   mapCenter={
+     x:clamp(center.x-dx*440/rect.width/zoom,Math.min(-84,state.x),Math.max(176,state.x)),
+     y:clamp(center.y+dy*226/rect.height/zoom,Math.min(-32,state.y),Math.max(40,state.y))
+   };
+   drag.x=e.clientX;drag.y=e.clientY;
+   drawMap();
+ }
+ radar.onpointermove=moveRadar;
+ radar.onpointerup=e=>{
+   if(drag?.id!==e.pointerId)return;
+   moveRadar(e);
+   drag=null;
+ };
+ radar.onpointercancel=radar.onlostpointercapture=e=>{
+   if(drag?.id===e.pointerId)drag=null;
+ };
+ radar.onclick=e=>{
+   if(dragged&&e.detail>0)return;
+   expandRadar(shade.hidden);
+ };
  shade.onclick=()=>expandRadar(false);
  const keys=new Set(), padInput={side:0,forward:0,up:0};
  const state={kind:'orbit'};
@@ -5894,10 +5928,9 @@ const pilot=(()=>{
  }
  function bind(canvas){
    menu.hidden=false;
-   for(const [key,[label]] of Object.entries(stops))jump.add(new Option(label,key));
    canvas.addEventListener('pointerdown',e=>{
      if(!active()||look||e.button!==0)return;
-     jump.blur();$('#navigate').blur();
+     $('#navigate').blur();
      look={id:e.pointerId,x:e.clientX,y:e.clientY};
      canvas.setPointerCapture(e.pointerId);
    });
@@ -5918,13 +5951,6 @@ const pilot=(()=>{
    },{passive:false});
  }
  for(const b of menu.children)b.onclick=()=>enter(b.dataset.mode);
- jump.onchange=()=>{
-   const id=jump.value;
-   if(!id)return;
-   jump.value='';jump.blur();navigation.stop();
-   const {x,y,yaw,pitch}=entry.pose(id);
-   locate(x,y,yaw,state.kind==='walk'?pitch:-1.04);
- };
  $('#homePose').onclick=()=>{clearInput();Object.assign(state,spawn);requestDraw()};
  function steer(e){
    if(joystick!==e.pointerId)return;
@@ -6023,8 +6049,9 @@ const pilot=(()=>{
    return image;
  }
  function drawMap(){
-   const {x,y,yaw,height,kind}=state;
-   const zoom=kind==='walk'?5.7:clamp(130/height,1.25,4.4);
+   const {yaw,height,kind}=state,{x,y}=mapCenter||state;
+   const zoom=radarZoom();
+   const userX=220+(state.x-x)*zoom,userY=113-(state.y-y)*zoom;
    terrain??=makeTerrain();
    ctx.fillStyle='#e4e6d7';ctx.fillRect(0,0,440,226);
    ctx.drawImage(terrain,220-(x+84)*zoom,113-(40-y)*zoom,260*zoom,72*zoom);
@@ -6037,20 +6064,20 @@ const pilot=(()=>{
      const [a,b]=coords[id],u=220+(a-x)*zoom,v=113-(b-y)*zoom-12;
      const w=ctx.measureText(title).width;
      if(u<w/2+5||u>435-w/2||v<24||v>219||u>365&&v<62)continue;
-     if(Math.abs(u-220)<w/2+20&&v>90&&v<152)continue;
+     if(Math.abs(u-userX)<w/2+20&&v>userY-23&&v<userY+39)continue;
      if(taken.some(([i,j,k])=>Math.abs(u-i)<(w+k)/2+6&&Math.abs(v-j)<24))continue;
      taken.push([u,v,w]);
      ctx.lineWidth=5;ctx.strokeStyle='#fffefa';ctx.strokeText(title,u-w/2,v);
      ctx.fillStyle='#285747';ctx.fillText(title,u-w/2,v);
    }
    for(const id of Object.keys(stops)){
-     const [a,b]=coords[id],d=Math.hypot(a-x,b-y);
+     const [a,b]=coords[id],d=Math.hypot(a-state.x,b-state.y);
      if(d<dist){nearest=id;dist=d}
      ctx.beginPath();ctx.arc(220+(a-x)*zoom,113-(b-y)*zoom,4,0,7);
      ctx.fillStyle='#277566';ctx.fill();
    }
    navigation.drawMap(ctx,x,y,zoom);
-   ctx.save();ctx.translate(220,113);ctx.rotate(yaw);
+   ctx.save();ctx.translate(userX,userY);ctx.rotate(yaw);
    ctx.fillStyle='#bd4a3038';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,61,-2.2,-.94);ctx.fill();
    ctx.fillStyle='#b44630';ctx.strokeStyle='white';ctx.lineWidth=3;
    ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(13,14);ctx.lineTo(0,9);ctx.lineTo(-13,14);ctx.closePath();ctx.fill();ctx.stroke();
@@ -6066,10 +6093,8 @@ const pilot=(()=>{
 })();
 
 const main=$('main');
-const places=Object.keys(stops);
-let selectedPlace=null;
 const openMap=$('#openMap');
-const more=$('#more'),viewPlace=$('#viewPlace');
+const more=$('#more');
 openMap.onclick=()=>show(17);
 // A tap zooms into the selected part of the map. Dragging, pinching and
 // tapping a destination must never start an additional zoom.
@@ -6133,12 +6158,6 @@ still.addEventListener('wheel',e=>{
  zoomMap(e.clientX,e.clientY,e.deltaY<0?1.2:1/1.2);
 },{passive:false});
 
-viewPlace.onchange=()=>{
- if(!viewPlace.value)return;
- more.open=false;
- inspectStop(viewPlace.value);
- viewPlace.value='';
-};
 document.addEventListener('pointerdown',e=>{if(!more.contains(e.target))more.open=false});
 more.addEventListener('click',e=>{if(e.target.closest('button'))more.open=false});
 function display(){
@@ -6148,7 +6167,7 @@ function display(){
  still.hidden=!printing;
  renderer.domElement.hidden=printing;
  if(printing){pause();picture()}else fit();
- msg.textContent=printing?'当前为固定机位的高清渲染图 · 可切换分区':hint;
+ msg.textContent=printing?'当前为固定机位的高清渲染图':hint;
 }
 $('#change').onclick=()=>{printing=!printing;display()};
 document.addEventListener('keydown',e=>{
@@ -6158,11 +6177,7 @@ document.addEventListener('keydown',e=>{
    return;
  }
  if(e.target.tagName==='SELECT')return;
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-   const forward=e.key==='ArrowRight',index=places.indexOf(selectedPlace);
-   const next=index<0?(forward?0:places.length-1):(index+places.length+(forward?1:-1))%places.length;
-   inspectStop(places[next]);
- }else if(e.key==='Escape'){printing=false;show(17);display()}
+ if(e.key==='Escape'){printing=false;show(17);display()}
 });
 function repaint(){
  if(ready&&!printing){pose();renderer.render(scene,camera)}
@@ -6196,8 +6211,7 @@ function show(i,continuous=false,place=null){
  else biography();
  mode=i;
  if(choice)choice.href=entry.switchLink(!flat,'#'+views[i][0]);
- selectedPlace=place||places.find(id=>stops[id][2]===views[i][0])||null;
- const current=places.indexOf(selectedPlace);
+ const selectedPlace=place||Object.keys(stops).find(id=>stops[id][2]===views[i][0])||null;
  const onMap=mapViews.includes(mode);
  openMap.setAttribute('aria-pressed',String(onMap));
  openMap.textContent=onMap?'全图':'地图';
@@ -6205,7 +6219,7 @@ function show(i,continuous=false,place=null){
  flatMap={zoom:1,x:0,y:0};
  still.style.transform='';
  const note={doors:'拍摄时的通知',exams:'展板示意',genealogy:'书页示意',altar:'神主文字示意',statues:'说明牌示意',ancestors:'神主文字示意',scholars:'依实拍塑形',westcourt:'说明牌示意',crown:'依实拍塑形',exhibit:'展陈示意'}[views[i][0]];
- $('#current').textContent=current>=0?stops[selectedPlace][0]:
+ $('#current').textContent=selectedPlace?stops[selectedPlace][0]:
    (i===15?'向导 · 小禾':views[i][2])+(note?' · '+note:'');
  if(printing||!ready)picture();
  if(flat){
@@ -6223,6 +6237,10 @@ function show(i,continuous=false,place=null){
  camera=ortho?new T.OrthographicCamera(-1,1,1,-1,.08,1600):new T.PerspectiveCamera(44,1,.08,1600);
  camera.position.copy(vec(from));camera.lookAt(vec(at));
  controls=new T.OrbitControls(camera,renderer.domElement);
+ if(onMap){
+   controls.mouseButtons.LEFT=T.MOUSE.PAN;
+   controls.touches.ONE=T.TOUCH.PAN;
+ }
  controls.target.copy(vec(at));controls.maxPolarAngle=mapViews.includes(i)?Math.PI*.46:Math.PI*.597;
  controls.minDistance=.15;controls.maxDistance=1380;controls.minZoom=.45;controls.maxZoom=55;
  controls.update();
@@ -6234,6 +6252,7 @@ function fallback(e){
  if(e)console.warn(e);
  more.open=false;
  if(choice)choice.textContent=e?'重试三维':'进入三维';
+ else more.hidden=true;
  $('#arrival').hidden=true;
  ready=false;still.hidden=false;picture();$('aside').hidden=false;
  if(renderer)renderer.domElement.hidden=true;
