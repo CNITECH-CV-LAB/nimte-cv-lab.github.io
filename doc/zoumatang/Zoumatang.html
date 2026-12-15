@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-release="0a9d1b24e291">
+<html lang="zh-CN" data-release="622596924d41">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>走马塘 · 小禾游记 | 进士古村三维导览</title>
 <script>
@@ -45,8 +45,8 @@ h1{font:600 19px 'Songti SC','SimSun',serif;letter-spacing:.08em;margin:0}
 #current{display:block;font-size:11px;color:#50736a;letter-spacing:.04em;margin-top:2px;max-width:18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 aside{right:22px;gap:2px;z-index:5}
 label{cursor:pointer;display:flex;align-items:center;gap:5px}
-button,select,summary,#tools a,#notice a{border:none;border-radius:24px;padding:8px 12px;cursor:pointer;background:none;color:inherit;font-family:inherit;font-size:13px;letter-spacing:.03em;white-space:nowrap;text-decoration:none}
-button:hover,select:hover,summary:hover,#tools a:hover{background:#e6eee7}
+button,select,summary{border:none;border-radius:24px;padding:8px 12px;cursor:pointer;background:none;color:inherit;font-family:inherit;font-size:13px;letter-spacing:.03em;white-space:nowrap;text-decoration:none}
+button:hover,select:hover,summary:hover{background:#e6eee7}
 button[aria-pressed=true],#go,#guide{color:ivory;background:var(--jade)}
 button:disabled{opacity:.52;cursor:default}
 #walker:hover{border-color:white}
@@ -54,20 +54,19 @@ summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"⌄";display:inline-block;margin-left:6px;transform:translateY(-2px)}
 details[open] summary::after{transform:rotate(180deg)}
-#tools{position:absolute;top:calc(100% + 8px);right:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px;width:224px;border-radius:16px;max-height:calc(100dvh - 85px);overflow:auto}
-#tools a{padding:8px;text-align:center;color:var(--jade)}
+#tools{position:absolute;top:calc(100% + 8px);right:0;display:grid;grid-template-columns:1fr;gap:5px;padding:12px;width:178px;border-radius:16px;max-height:calc(100dvh - 85px);overflow:auto}
 #tools button{grid-column:1/-1;background:#e9eee7;padding:9px 6px}
 #tools button:hover{background:#d6e8dd}
 #tools small{grid-column:1/-1;text-align:center;color:#50736a;font-size:11px}
-body.flat #change,body.print #openMap{display:none}
+body.print #openMap{display:none}
 footer{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:96vw;pointer-events:none}
 footer>*{pointer-events:auto}
 #guide{font-size:15px;font-weight:600;padding:5px 16px 5px 6px;gap:9px;letter-spacing:.06em}
 #guide:hover,#go:hover{background:#12564a}
 #guide::after{content:"⌃";font-size:15px;transform:translateY(3px)}
 #guide img,#host img{display:block;width:36px;height:36px;object-fit:cover;border-radius:50%;border:2px solid #e8b269}
-#notice{padding:9px 15px;font-size:12px;text-align:center}
-#notice a{background:#e9eee7;padding:6px 10px;white-space:nowrap}
+#notice{padding:9px 15px;font-size:12px;text-align:center;flex-wrap:wrap;justify-content:center;border-radius:16px}
+#retry{background:var(--jade);color:white;font-weight:600}
 body.print #map,body.print footer,footer:has(#panel[hidden]) #info{display:none}
 [hidden]{display:none!important}
 #panel{border-radius:18px;padding:8px;gap:6px;max-width:96vw;justify-content:center;flex-wrap:wrap}
@@ -128,7 +127,6 @@ main.zoomable :is(canvas,#still):active{cursor:grabbing}
  #panel{padding:4px}#info{font-size:11px}#host img{width:28px;height:28px}
 }
 #arrival{font-weight:600}
-#notice:not(:has(#arrival[hidden])){flex-wrap:wrap;justify-content:center;border-radius:16px}
 #modes,#places,#pilotHelp,#mapDock,#touchHelp,#boundary{
  position:fixed;display:flex;align-items:center;background:var(--paper);
  box-shadow:0 3px 20px #10281f26;border-radius:24px;padding:4px;gap:2px;z-index:3
@@ -313,13 +311,13 @@ body.flying #navigate{display:none}
 <main><img id="still" alt="荷花池模型渲染" src="views/entry.jpg">
 <div id="map" hidden><svg id="lines" xmlns="http://www.w3.org/2000/svg"></svg><div id="pins"></div></div>
 </main>
-<header><a href="index.html" title="回到首页" aria-label="回到首页" style="pointer-events:auto;text-decoration:none"><mark>村</mark></a><div><h1>走马塘 · 荷塘漫游</h1><small id="current"></small></div></header>
+<header><mark>村</mark><div><h1>走马塘 · 荷塘漫游</h1><small id="current"></small></div></header>
 <aside hidden>
 <button id="openMap" aria-pressed="false">地图</button>
 <details id="more"><summary>更多</summary>
 <div id="tools">
 <button id="change">看渲染图</button>
-<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 0a9d1b24e291</small></div></details>
+<small>版本 622596924d41</small></div></details>
 </aside>
 <div id="modes" role="group" aria-label="漫游模式" hidden>
  <button data-mode="orbit" aria-pressed="true" title="拖动旋转，滚轮缩放"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="6" transform="rotate(-32 12 12)"/></svg>自由</button>
@@ -386,7 +384,7 @@ body.flying #navigate{display:none}
 </section>
 
 <footer>
-<div id="notice"><span id="arrival" hidden></span><span id="msg" role="status">正在载入三维模型…</span></div>
+<div id="notice"><span id="arrival" hidden></span><span id="msg" role="status">正在载入三维模型…</span><button id="retry" hidden>重新加载</button></div>
 <button id="guide" hidden aria-controls="panel"><img src="data:image/jpeg;base64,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" alt="">小禾带路</button>
 <div id="info" hidden><b></b><span></span><button id="next" hidden>下一站</button><button id="closeUp">看近景</button></div>
 <section id="panel" hidden aria-label="步行寻路">
@@ -5077,7 +5075,7 @@ const walk={
 }
 ;
 // Site signs identify a stop, not a camera, a session or arbitrary coordinates.
-function makeEntry(walk,search,attractions,release){
+function makeEntry(walk,search,attractions){
  const stops=Object.fromEntries(Object.entries(attractions).map(([key,name])=>
    [key,[name,...walk.stops[key].slice(1)]]));
  const query=new URLSearchParams(search);
@@ -5092,27 +5090,17 @@ function makeEntry(walk,search,attractions,release){
    const pitch=stop==='pond'?-.12:0;
    return {id:stop,name,view,x,y,yaw,pitch};
  }
- function switchLink(lite,hash){
-   const suffix=id?'&spawn='+encodeURIComponent(id):'';
-   return (lite?'?lite':'?3d')+suffix+(release?'&v='+encodeURIComponent(release):'')+hash;
- }
- return {stops,start:id?pose(id):null,pose,switchLink,lite:query.has('lite')};
+ return {stops,start:id?pose(id):null,pose};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=makeEntry;
 
-const entry=makeEntry(walk,location.search,{"gate": "村口牌坊", "cafe": "享入庭院咖啡", "visitor": "游客服务中心", "ticket": "游船售票亭", "cakes": "小梅糕点坊", "noodles": "东升牛肉面", "pond": "荷花池", "square": "进士广场", "silk": "冯褂锦绣艺术博物馆", "shrine": "陈氏宗祠", "museum": "进士文化主题馆"},document.documentElement.dataset.release),startAt=entry.start;
-const choice=$('#choice');
+const entry=makeEntry(walk,location.search,{"gate": "村口牌坊", "cafe": "享入庭院咖啡", "visitor": "游客服务中心", "ticket": "游船售票亭", "cakes": "小梅糕点坊", "noodles": "东升牛肉面", "pond": "荷花池", "square": "进士广场", "silk": "冯褂锦绣艺术博物馆", "shrine": "陈氏宗祠", "museum": "进士文化主题馆"}),startAt=entry.start;
+$('#retry').onclick=()=>location.reload();
 const requested=views.findIndex(v=>v[0]===(startAt?.view||location.hash.slice(1)));
 let mode=requested<0?18:requested,renderer,scene,camera,controls,root,ready=false;
 let printing=false;
 function picture(){still.src=photos[mode]}
 if(requested>=0)picture();
-if(choice){
- const lite=choice.cloneNode(true);
- lite.removeAttribute('id');
- lite.href=entry.switchLink(true,location.hash);
- $('#notice').append(lite);
-}
 if(startAt){
  document.title=startAt.name+' · 走马塘步行导览';
  $('#arrival').textContent='起点 · '+startAt.name;
@@ -5388,7 +5376,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=makeWayfinding;
 const from=$('#from'),to=$('#to'),go=$('#go'),near=$('#near'),panel=$('#panel'),info=$('#info');
 const coords=walk.nodes,stops=entry.stops,route=makeNetwork(walk);
 const pins={},walker=document.createElement('button');
-let guide,shadow,trip=null,travel=0,playing=false,follow=false,lastTime,frame,flat=false;
+let guide,shadow,trip=null,travel=0,playing=false,follow=false,lastTime,frame;
 let point=coords[startAt?.id||'gate'],heading=startAt?-startAt.yaw:Math.PI/2;
 const tour=$('#tour'),next=$('#next');
 let checkpoint=-1;
@@ -5409,7 +5397,6 @@ function routePanel(open){
 $('#guide').onclick=()=>{routePanel(true);overlay()};
 $('#collapse').onclick=()=>{routePanel(false);overlay()};
 function populate(){
- $('#notice a')?.remove();
  for(const [id,[name,,,text]] of Object.entries(stops)){
    to.add(new Option(name,id));from.add(new Option(name,id));
    let button=document.createElement('button');button.className='poi';button.textContent=name;
@@ -5446,7 +5433,7 @@ function paintRoute(){
  }
 }
 function closeScale(){
- return !flat&&mode!==15&&(!camera.isOrthographicCamera||camera.zoom>2.7);
+ return mode!==15&&(!camera.isOrthographicCamera||camera.zoom>2.7);
 }
 function groundRoute(){
  strips.visible=closeScale();
@@ -5544,16 +5531,10 @@ function pose(){
 function overlay(){
  const map=$('#map'),W=map.clientWidth,H=map.clientHeight;
  if(printing||map.hidden||!W||!H)return;
- if(walking||mode===15||flat&&!mapViews.includes(mode)){$('#pins').hidden=true;$('#lines').innerHTML='';return}
+ if(walking||mode===15){$('#pins').hidden=true;$('#lines').innerHTML='';return}
  $('#pins').hidden=false;
- if(ready)camera.updateMatrixWorld();
+ camera.updateMatrixWorld();
  function project([x,y,z]){
-    if(flat){
-      const [,,,,target,width,,height]=views[mode];
-      const scale=Math.min(W/width,H/(width*height/2100));
-      const dx=x-target[0],dy=y-target[1];
-      return [W/2+flatMap.x+(dx*cs-dy*sn)*scale*flatMap.zoom,H/2+flatMap.y-(dx*sn+dy*cs)*scale*flatMap.zoom];
-    }
     const p=vec([x,y,z]).project(camera);
     if(p.z< -1||p.z>1)return null;
     return [(1+p.x)*W*.5,(1-p.y)*H*.5];
@@ -5588,19 +5569,18 @@ function overlay(){
  for(const el of [walker,...Object.values(pins)])el.hidden=true;
  const order=[...new Set([to.value,from.value,'gate','visitor','shrine','museum','pond','square','silk',...Object.keys(pins)])].filter(Boolean);
  const hiddenAreas=[$('header'),$('aside'),$('#modes'),$('footer')].filter(el=>!el.hidden).map(el=>el.getBoundingClientRect());
- const isMap=flat||camera.isOrthographicCamera;
+ const isMap=camera.isOrthographicCamera;
  const overlaps=(x,y,w,h)=>[...occupied,...hiddenAreas].some(r=>x+w>r.left-4&&x<r.right+4&&y+h>r.top-4&&y<r.bottom+4);
  function put(el,x,y,w,h){
     el.style.left=Math.round(x)+'px';el.style.top=Math.round(y)+'px';el.hidden=false;
     occupied.push({left:x,right:x+w,top:y,bottom:y+h});
  }
- // The north vector and flat fallback use the same shore bearing as the model.
  if(mapViews.includes(mode)&&!follow){
-   const base=flat?views[mode][4]:[controls.target.x,-controls.target.z];
+   const base=[controls.target.x,-controls.target.z];
    const a=ground(base.slice(0,2)), b=ground([base[0]+sn,base[1]+cs]);
    if(a&&b){
      const theta=Math.atan2(b[0]-a[0],a[1]-b[1])*180/Math.PI;
-     const ppm=flat?Math.hypot(b[0]-a[0],b[1]-a[1]):W*camera.zoom/(camera.right-camera.left);
+     const ppm=W*camera.zoom/(camera.right-camera.left);
      const limit=(W<600?68:110)/ppm;
      const power=10**Math.floor(Math.log10(limit)),metres=[5,2,1].find(t=>t*power<=limit)*power;
      const len=metres*ppm,x=W-len-68;
@@ -5632,7 +5612,7 @@ function overlay(){
    const [name,anchor]=stops[id],p=project(anchor);
    if(!onScreen(p))continue;
    if(!isMap&&camera.position.distanceTo(vec(anchor))>48)continue;
-   if((W<580&&mode!==2)&&(flat?flatMap.zoom:camera.zoom)<1.35&&!['gate','visitor','pond','shrine','museum'].includes(id)&&to.value!==id&&from.value!==id)continue;
+   if((W<580&&mode!==2)&&camera.zoom<1.35&&!['gate','visitor','pond','shrine','museum'].includes(id)&&to.value!==id&&from.value!==id)continue;
    if(!isMap&&(mode>=18||views[mode]?.[0]==='inscription'))continue;
    const [u,v]=p,el=pins[id],goal=to.value===id,start=from.value===id;
    el.className='poi'+(goal?' goal':start?' start':'');
@@ -5700,7 +5680,7 @@ to.onchange=()=>{
 $('#swap').onclick=()=>{if(to.value){[from.value,to.value]=[to.value,from.value];plan()}};
 $('#clear').onclick=()=>{
  from.value=startAt?.id||'gate';to.value='';plan();
- if(!flat)inspectStop(from.value);
+ inspectStop(from.value);
 };
 tour.onclick=()=>{from.value='gate';to.value=tourPlaces.at(-1);plan(walk.tour)};
 next.onclick=()=>{
@@ -5749,7 +5729,6 @@ function biography(){
 }
 function cameraOnGuide(){
  pause();
- if(flat){show(15);return}
  // Face open ground for the portrait without moving the guide.
  const [x,y]=point;
  if(x>79)heading=Math.PI/2;
@@ -5787,7 +5766,7 @@ go.onclick=()=>{
  if(!trip||!trip.length)return;
  if(playing){pause();repaint();return}
  if(!follow&&!walking&&(mode!==mapMode()||travel===0))overview();
- if(!flat)msg.textContent=walking?'沿路自动转向　·　暂停或点下一站　·　步行速度已加快':hint;
+ msg.textContent=walking?'沿路自动转向　·　暂停或点下一站　·　步行速度已加快':hint;
  if(travel>=trip.length){travel=0;point=trip.pts[0];describe()}
  lastTime=performance.now();playing=true;status();frame=requestAnimationFrame(step);
 };
@@ -6513,29 +6492,12 @@ const more=$('#more');
 openMap.onclick=()=>show(17);
 // A tap zooms into the selected part of the map. Dragging, pinching and
 // tapping a destination must never start an additional zoom.
-let flatMap={zoom:1,x:0,y:0},tap=null;
+let tap=null;
 function canZoomMap(){
- return mapViews.includes(mode)&&!printing&&!pilot.active()&&(ready||flat);
-}
-function panFlatMap(dx,dy){
- const height=views[mode][7];
- const w=main.clientWidth,h=main.clientHeight;
- const scaled=Math.min(w/2100,h/height)*flatMap.zoom;
- const bound=(value,extent)=>Math.sign(value)*Math.min(Math.abs(value),Math.max(0,extent/2));
- flatMap.x=bound(flatMap.x+dx,2100*scaled-w);
- flatMap.y=bound(flatMap.y+dy,height*scaled-h);
- still.style.transform='translate('+flatMap.x+'px,'+flatMap.y+'px) scale('+flatMap.zoom+')';
- overlay();
+ return mapViews.includes(mode)&&!printing&&!pilot.active()&&ready;
 }
 function zoomMap(x,y,factor){
  const w=main.clientWidth,h=main.clientHeight;
- if(flat){
-   const z=flatMap.zoom;
-   flatMap.zoom=Math.min(12,Math.max(1,z*factor));
-   const diff=1-flatMap.zoom/z;
-   panFlatMap((x-w/2-flatMap.x)*diff,(y-h/2-flatMap.y)*diff);
-   return;
- }
  // Unproject the same pixel twice so the point under the finger stays put.
  const world=()=>new T.Vector3(2*x/w-1,1-2*y/h,0).unproject(camera);
  const before=world();
@@ -6549,15 +6511,12 @@ main.addEventListener('pointerdown',e=>{
  tap=null;
  if(!canZoomMap()||!e.isPrimary||e.button!==0||e.target.closest('button'))return;
  tap={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
- if(flat)still.setPointerCapture(e.pointerId);
 });
 main.addEventListener('pointermove',e=>{
  if(tap?.id!==e.pointerId)return;
  const dx=e.clientX-tap.x,dy=e.clientY-tap.y;
  if(!tap.drag&&Math.hypot(dx,dy)<6)return;
  tap.drag=true;
- if(flat)panFlatMap(dx,dy);
- tap.x=e.clientX;tap.y=e.clientY;
 });
 main.addEventListener('pointercancel',()=>{tap=null});
 main.addEventListener('pointerup',e=>{
@@ -6567,11 +6526,6 @@ main.addEventListener('pointerup',e=>{
  if(clicked&&canZoomMap())zoomMap(e.clientX,e.clientY,1.8);
 });
 still.addEventListener('dragstart',e=>e.preventDefault());
-still.addEventListener('wheel',e=>{
- if(!flat||!canZoomMap())return;
- e.preventDefault();
- zoomMap(e.clientX,e.clientY,e.deltaY<0?1.2:1/1.2);
-},{passive:false});
 
 document.addEventListener('pointerdown',e=>{if(!more.contains(e.target))more.open=false});
 more.addEventListener('click',e=>{if(e.target.closest('button'))more.open=false});
@@ -6586,7 +6540,7 @@ function display(){
 }
 $('#change').onclick=()=>{printing=!printing;display()};
 document.addEventListener('keydown',e=>{
- if(pilot.active())return;
+ if(!ready||pilot.active())return;
  if(more.open){
    if(e.key==='Escape'){more.open=false;$('summary').focus()}
    return;
@@ -6596,7 +6550,7 @@ document.addEventListener('keydown',e=>{
 });
 function repaint(){
  if(ready&&!printing){pose();renderer.render(scene,pilot.view()||camera)}
- if(!pilot.active()&&(ready||flat))overlay();
+ if(ready&&!pilot.active())overlay();
 }
 function fit(draw=true){
  const w=main.clientWidth,h=main.clientHeight,ratio=w/h,shot=shots[mode];
@@ -6626,22 +6580,15 @@ function show(i,continuous=false,place=null){
  if(i!==15)describe();
  else biography();
  mode=i;
- if(choice)choice.href=entry.switchLink(!flat,'#'+views[i][0]);
  const selectedPlace=place||Object.keys(stops).find(id=>stops[id][2]===views[i][0])||null;
  const onMap=mapViews.includes(mode);
  openMap.setAttribute('aria-pressed',String(onMap));
  openMap.textContent=onMap?'全图':'地图';
  main.classList.toggle('zoomable',onMap);
- flatMap={zoom:1,x:0,y:0};
- still.style.transform='';
  const note={doors:'拍摄时的通知',exams:'展板示意',genealogy:'书页示意',altar:'神主文字示意',statues:'说明牌示意',ancestors:'神主文字示意',scholars:'依实拍塑形',westcourt:'说明牌示意',crown:'依实拍塑形',exhibit:'展陈示意'}[views[i][0]];
  $('#current').textContent=selectedPlace?stops[selectedPlace][0]:
    (i===15?'向导 · 小禾':views[i][2])+(note?' · '+note:'');
  if(printing||!ready)picture();
- if(flat){
-   msg.textContent=mapViews.includes(i)?'平面导览 · 点击景点寻路 · 距离按模型估算':'当前为固定机位图 · 选终点回到平面导览';
-   overlay();
- }
  if(!ready)return;
  if(!printing)msg.textContent=hint;
  let [from,at,ortho]=shots[mode];
@@ -6663,31 +6610,22 @@ function show(i,continuous=false,place=null){
  controls.addEventListener('change',repaint);
  fit()
 }
-function fallback(e){
- pilot.leave(false);$('#modes').hidden=true;
- if(e)console.warn(e);
+function loadFailed(error){
+ console.warn(error);
+ ready=false;
+ pause();
+ pilot.leave(false);
+ controls?.dispose();
+ printing=false;document.body.classList.remove('print');
  more.open=false;
- if(choice)choice.textContent=e?'重试三维':'进入三维';
- else more.hidden=true;
- $('#arrival').hidden=true;
- ready=false;still.hidden=false;picture();$('aside').hidden=false;
+ for(const el of document.querySelectorAll('aside,#modes,#map,#guide,#info,#panel,#arrival'))el.hidden=true;
  if(renderer)renderer.domElement.hidden=true;
- pause();flat=true;printing=false;document.body.classList.remove('print');
-
- if(!from.options.length)populate();
- document.body.classList.add('flat');
- eyes.hidden=near.hidden=true;
- $('#notice').hidden=!e;
- show(startAt?mapMode():(requested<0?17:requested));
- if(startAt){
-   $('#current').textContent='起点 · '+startAt.name;
-   msg.textContent=(e?'三维暂不可用 · ':'')+'从'+startAt.name+'出发 · 选择目的地寻路';
- }
- else if(e)msg.textContent='三维暂不可用，已切换轻量导览';
- if(e)setTimeout(()=>{$('#notice').hidden=true;overlay()},4500);
- window.addEventListener('resize',()=>{if(mapViews.includes(mode))panFlatMap(0,0)});
+ picture();still.hidden=false;
+ msg.textContent=error.type==='webglcontextlost'?'三维渲染已中断，请重新加载。':
+   error.name==='NotSupportedError'?error.message:'三维场景加载失败，请检查网络后重试。';
+ $('#notice').hidden=$('#retry').hidden=false;
 }
-// Lossless assembly of the village GLB. The catalogue uses the same PNG bytes.
+// Lossless assembly of the village GLB.
 async function fetchVillage() {
  const {size,segments,images}={"size":331716056,"segments":[{"path":"scene0/part00-e4e36ceddf.bin","bytes":9370036,"start":0,"end":33554432},{"path":"scene0/part01-e8233c97e1.bin","bytes":16894280,"start":33554432,"end":67108864},{"path":"scene0/part02-2f3901e2d0.bin","bytes":17518633,"start":67108864,"end":100663296},{"path":"scene0/part03-15de07c070.bin","bytes":3561776,"start":100663296,"end":134217728},{"path":"scene1/part04-5812a83a8d.bin","bytes":16709418,"start":134217728,"end":167772160},{"path":"scene1/part05-3306bfac96.bin","bytes":12270797,"start":167772160,"end":201326592},{"path":"scene1/part06-f37668c30c.bin","bytes":12296891,"start":201326592,"end":234881024},{"path":"scene1/part07-4e0de6589a.bin","bytes":13124172,"start":234881024,"end":251658240},{"path":"scene2/part08-25f5fc4f3b.bin","bytes":10410495,"start":251658240,"end":268435456},{"path":"scene2/part09-a39bd9010a.bin","bytes":10073129,"start":268435456,"end":285212672},{"path":"scene2/part10-fb7a95f8c6.bin","bytes":11991179,"start":285212672,"end":301989888},{"path":"scene2/part11-507b1e58cf.bin","bytes":21592941,"start":301989888,"end":331716056}],"images":[{"path":"textures/ink0-2ce549ccce.bin","bytes":17145092,"spans":[[31581040,0,3786719],[38310624,3786719,7557979],[42480532,7557979,10941215],[94549788,10941215,14843759],[98630476,14843759,17145092]]},{"path":"textures/ink1-b62a6d089c.bin","bytes":17422675,"spans":[[100931940,0,2449312],[103381892,2449312,5975474],[112858096,5975474,9466283],[116350572,9466283,12400508],[119284928,12400508,14489927],[127230680,14489927,17422675]]},{"path":"textures/ink2-748836eedf.bin","bytes":18233861,"spans":[[130355416,0,3473678],[160520140,3473678,5937380],[163878852,5937380,9346743],[171486640,9346743,11308410],[173450740,11308410,14768409],[176910996,14768409,18233861]]},{"path":"textures/directory.png","bytes":9459399,"spans":[[213675416,0,9459399]]},{"path":"textures/ink4-5a86a6d4af.bin","bytes":11508827,"spans":[[180376704,0,3252953],[186627432,3252953,5721077],[192363788,5721077,7034637],[202410728,7034637,9218579],[204595056,9218579,11508827]]}]};
  const total=[...segments,...images].reduce((s,f)=>s+f.bytes,0);
@@ -6751,7 +6689,8 @@ async function fetchVillage() {
 async function init(){
  const cv=document.createElement('canvas');
  const ctx=cv.getContext('webgl2',{antialias:true,alpha:true});
- if(!ctx||!window.DecompressionStream)throw Error('WebGL2 or gzip unavailable');
+ if(!ctx)throw new DOMException('无法启动 WebGL 2，请开启硬件加速或更换浏览器。','NotSupportedError');
+ if(!window.DecompressionStream)throw new DOMException('当前浏览器不支持模型解压，请更新浏览器。','NotSupportedError');
  renderer=new T.WebGLRenderer({canvas:cv,context:ctx,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(1.4,devicePixelRatio));renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
@@ -6780,11 +6719,11 @@ async function init(){
  $('#arrival').hidden=true;
  if(startAt)pilot.startWalk(startAt);
  window.addEventListener('resize',()=>{if(ready)fit()});
- cv.addEventListener('webglcontextlost',fallback);
+ cv.addEventListener('webglcontextlost',loadFailed);
 }
-window.addEventListener('hashchange',()=>{const id=views.findIndex(v=>v[0]===location.hash.slice(1));if(id>=0)show(id)});
+window.addEventListener('hashchange',()=>{const id=views.findIndex(v=>v[0]===location.hash.slice(1));if(ready&&id>=0)show(id)});
 function startViewer(){
- if(entry.lite)fallback();else init().catch(fallback);
+ init().catch(loadFailed);
 }
 if(typeof checkingVersion==='undefined')startViewer();
 else checkingVersion.then(redirecting=>{if(!redirecting)startViewer()});
