@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-release="4348dd302e32">
+<html lang="zh-CN" data-release="91cef9fdb524">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="amap-js-key" content="">
 <meta name="robots" content="noindex,nofollow"><title>走马塘 · 小禾游记 | 进士古村三维导览</title>
@@ -359,7 +359,7 @@ body.onSite #fieldToggle{background:#fbe7dd;color:#a33d25}
  #fieldBar{left:16px;bottom:calc(max(36px,env(safe-area-inset-bottom)) + 121px)}
  #fieldBar button{font-size:12px}
  body.onSite #fieldBar{bottom:max(24px,env(safe-area-inset-bottom))}
- body.onSite #listenShrine{bottom:max(78px,calc(env(safe-area-inset-bottom) + 56px))}
+ body.onSite:not(.hasClip) #listenShrine{bottom:max(78px,calc(env(safe-area-inset-bottom) + 56px))}
 }
 @media(max-height:480px){
  body:not(.onSite) #fieldBar{bottom:10px}
@@ -595,16 +595,39 @@ body.hasClip #listenShrine{bottom:max(20px,env(safe-area-inset-bottom))}
  body.piloting:not(.onSite) #listenShrine{right:8px;gap:4px;font-size:12px;padding-right:10px}
  body.piloting:not(.onSite) #listenShrine svg{display:none}
 }
-@media(max-height:560px) and (min-width:510px){
+@media(pointer:fine) and (min-width:741px) and (max-width:960px) and (min-height:561px){
+ body.piloting:not(.onSite):not(.flying) #pilotHelp{display:grid;grid-template-columns:auto auto;
+  left:54%;bottom:12px;padding:7px 16px;gap:6px 16px;font-size:12px;border-radius:16px}
+}
+@media(max-height:550px) and (max-width:459px){
+ body.piloting:not(.onSite) #clipPlayer{bottom:149px;max-height:calc(100dvh - 337px);overflow:auto;padding-block:5px}
+ body.piloting:not(.onSite) #listenShrine{bottom:56px}
+ body.piloting:not(.onSite) #fieldBar{bottom:10px}
+ body:not(.flying) #stick{width:82px;height:82px;bottom:58px}
+ body:not(.flying) #touchHelp{display:none}
+ #clipCaption{font-size:13px;line-height:1.4;margin:3px 0}
+ #clipSeek{height:18px}
+}
+@media(max-height:560px) and (min-width:460px){
  body.piloting #clipPlayer,body.piloting:not(.onSite) #clipPlayer{right:10px;left:auto;transform:none;bottom:12px;width:min(320px,45vw);max-height:52dvh;overflow:auto}
- body.piloting.hasClip #listenShrine{right:auto;left:54%;transform:translateX(-50%);bottom:auto;top:12px;font-size:12px}
- body.hasClip #listenShrine svg,body.hasClip #pilotHelp,body.hasClip #touchHelp{display:none}
- body.hasClip #directions{top:113px;bottom:auto;left:10px;transform:none;max-width:50vw}
- body.hasClip:not(.onSite) #stick{width:min(90px,25dvh);height:min(90px,25dvh);bottom:54px}
+ body.piloting:not(.flying) #listenShrine{right:auto;left:54%;transform:translateX(-50%);bottom:auto;top:12px;font-size:12px}
+ body.piloting #listenShrine svg,body.hasClip #pilotHelp,body.piloting:not(.flying) #touchHelp{display:none}
+ body.piloting #directions{top:113px;bottom:auto;left:10px;transform:none;max-width:50vw}
+ body:not(.flying):not(.onSite) #stick{width:min(90px,25dvh);height:min(90px,25dvh);bottom:54px}
+ body:not(.flying):not(.onSite) #fieldBar{bottom:10px}
+ #fieldButton[data-kind=warn] svg{display:none}
  #clipCaption{font-size:13px}
 }
+@media(max-height:560px) and (min-width:460px) and (max-width:539px){
+ body.piloting:not(.flying) #listenShrine{top:59px;left:196px;transform:none;font-size:11px;gap:4px;padding-inline:5px 9px}
+ #listenShrine img{width:27px;height:27px}
+ #fieldBar button{font-size:11px;padding-inline:9px}
+}
+@media(max-height:560px) and (max-width:960px){
+ body.piloting:not(.flying) #pilotHelp{display:none}
+}
 @media(max-height:560px) and (min-width:841px){
- body.hasClip #directions{top:124px;left:22px}
+ body.piloting #directions{top:124px;left:22px}
 }
 #stopReport{font-size:13px;margin:12px auto 0}
 #stopReport summary{background:#f3f4eb}
@@ -640,7 +663,7 @@ body.hasClip #listenShrine{bottom:max(20px,env(safe-area-inset-bottom))}
 <details id="more"><summary>更多</summary>
 <div id="tools">
 <button id="change">看渲染图</button>
-<small>版本 4348dd302e32</small></div></details>
+<small>版本 91cef9fdb524</small></div></details>
 </aside>
 <progress id="detailProgress" aria-label="后台加载场景细节" hidden></progress><button id="retryDetail" hidden>重试加载细节</button>
 <div id="modes" role="group" aria-label="漫游模式" hidden>
