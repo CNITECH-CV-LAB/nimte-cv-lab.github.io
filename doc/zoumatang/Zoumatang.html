@@ -1,7 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-release="c0f8c2895e56">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>走马塘 · 小禾游记 | 进士古村三维导览</title>
+<script>
+// Only the packaged site uses this check. Printed QR codes keep their original URLs.
+async function checkTourVersion(){
+ const url=new URL(location.href);
+ if(!/^https?:$/.test(url.protocol))return false;
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),2000);
+ try{
+   const response=await fetch('tour-version.txt?t='+Date.now(),{cache:'no-store',signal:controller.signal});
+   if(!response.ok)return false;
+   const latest=(await response.text()).trim();
+   if(!/^[a-f0-9]{12}$/.test(latest)||latest===document.documentElement.dataset.release)return false;
+   // Avoid a redirect loop while different edge caches catch up with a deployment.
+   if(url.searchParams.get('v')===latest)return false;
+   url.searchParams.set('v',latest);
+   location.replace(url.href);
+   return true;
+ }catch{
+   return false;
+ }finally{
+   clearTimeout(timer);
+ }
+}
+const checkingVersion=checkTourVersion();
+window.addEventListener('pageshow',event=>{if(event.persisted)checkTourVersion()});
+</script>
 <style>
 *{box-sizing:border-box}
 :root{--paper:#fffdf5f7;--ink:#163f38;--jade:#186957;--red:#b44630}
@@ -32,6 +58,7 @@ details[open] summary::after{transform:rotate(180deg)}
 #tools a{padding:8px;text-align:center;color:var(--jade)}
 #tools button{grid-column:1/-1;background:#e9eee7;padding:9px 6px}
 #tools button:hover{background:#d6e8dd}
+#tools small{grid-column:1/-1;text-align:center;color:#50736a;font-size:11px}
 body.flat #change,body.print #openMap{display:none}
 footer{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:96vw;pointer-events:none}
 footer>*{pointer-events:auto}
@@ -219,7 +246,7 @@ body.flying #places{padding:4px}
 <details id="more"><summary>更多</summary>
 <div id="tools">
 <button id="change">看渲染图</button>
-<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a></div></details>
+<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 c0f8c2895e56</small></div></details>
 </aside>
 <div id="modes" role="group" aria-label="漫游模式" hidden>
  <button data-mode="orbit" aria-pressed="true" title="拖动旋转，滚轮缩放"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="6" transform="rotate(-32 12 12)"/></svg>自由</button>
@@ -4940,7 +4967,7 @@ const walk={
 }
 ;
 // Site signs identify a stop, not a camera, a session or arbitrary coordinates.
-function makeEntry(walk,search,attractions){
+function makeEntry(walk,search,attractions,release){
  const stops=Object.fromEntries(Object.entries(attractions).map(([key,name])=>
    [key,[name,...walk.stops[key].slice(1)]]));
  const query=new URLSearchParams(search);
@@ -4957,13 +4984,13 @@ function makeEntry(walk,search,attractions){
  }
  function switchLink(lite,hash){
    const suffix=id?'&spawn='+encodeURIComponent(id):'';
-   return (lite?'?lite':'?3d')+suffix+hash;
+   return (lite?'?lite':'?3d')+suffix+(release?'&v='+encodeURIComponent(release):'')+hash;
  }
  return {stops,start:id?pose(id):null,pose,switchLink,lite:query.has('lite')};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=makeEntry;
 
-const entry=makeEntry(walk,location.search,{"gate": "村口牌坊", "cafe": "享入庭院咖啡", "visitor": "游客服务中心", "ticket": "游船售票亭", "cakes": "小梅糕点坊", "noodles": "东升牛肉面", "pond": "荷花池", "square": "进士广场", "silk": "冯褂锦绣艺术博物馆", "shrine": "陈氏宗祠", "museum": "进士文化主题馆"}),startAt=entry.start;
+const entry=makeEntry(walk,location.search,{"gate": "村口牌坊", "cafe": "享入庭院咖啡", "visitor": "游客服务中心", "ticket": "游船售票亭", "cakes": "小梅糕点坊", "noodles": "东升牛肉面", "pond": "荷花池", "square": "进士广场", "silk": "冯褂锦绣艺术博物馆", "shrine": "陈氏宗祠", "museum": "进士文化主题馆"},document.documentElement.dataset.release),startAt=entry.start;
 const choice=$('#choice');
 const requested=views.findIndex(v=>v[0]===(startAt?.view||location.hash.slice(1)));
 let mode=requested<0?18:requested,renderer,scene,camera,controls,root,ready=false;
@@ -6367,5 +6394,9 @@ async function init(){
  cv.addEventListener('webglcontextlost',fallback);
 }
 window.addEventListener('hashchange',()=>{const id=views.findIndex(v=>v[0]===location.hash.slice(1));if(id>=0)show(id)});
-if(entry.lite)fallback();else init().catch(fallback)
+function startViewer(){
+ if(entry.lite)fallback();else init().catch(fallback);
+}
+if(typeof checkingVersion==='undefined')startViewer();
+else checkingVersion.then(redirecting=>{if(!redirecting)startViewer()});
 </script></html>
