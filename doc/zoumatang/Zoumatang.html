@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-release="01089507bff0">
+<html lang="zh-CN" data-release="0a9d1b24e291">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>走马塘 · 小禾游记 | 进士古村三维导览</title>
 <script>
@@ -276,23 +276,38 @@ body.flying #navigate{display:none}
 }
 @media(max-height:560px) and (min-width:621px) and (max-width:840px){#directions{top:auto;bottom:60px;transform:translateX(-50%) scale(.85)}}
 #village{position:fixed;inset:0;pointer-events:none;z-index:5}
-#villageTitle,#closeVillage,#villageTools{position:absolute;display:flex;gap:8px;align-items:center;background:var(--paper);box-shadow:0 3px 18px #132c2530;border-radius:22px}
+#villageTitle,#closeVillage,#villageTools,#villageChoice{position:absolute;display:flex;gap:8px;align-items:center;background:var(--paper);box-shadow:0 3px 18px #132c2530;border-radius:22px}
 #villageTitle,#closeVillage{top:max(12px,env(safe-area-inset-top));min-height:42px;padding:8px 14px}
 #villageTitle{left:12px;max-width:calc(100% - 126px)}
 #villageLocation{font-size:12px;line-height:1.4;color:#46665c}
 #villageTitle b{white-space:nowrap}
 #closeVillage{right:12px}
 #village button{pointer-events:auto;font-weight:600;touch-action:manipulation}
-#villageTools{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px;gap:3px}
+#villageChoice,#villageTools{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px;gap:3px}
 #villageTools button{height:38px}
 #villageTools button:nth-last-child(-n+2){font:21px/1 system-ui;width:39px;padding:0}
 #village button:disabled{cursor:default;opacity:.4}
 #village button:not(:disabled):hover{background:#d9e6dc}
-#village #findMe{display:flex;align-items:center;gap:6px;color:white;background:var(--jade)}
-#findMe svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+#village #villageGo,#village #findMe{display:flex;align-items:center;gap:6px;color:white;background:var(--jade)}
+#villageGo svg,#findMe svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
 @media(max-width:480px){
  #villageTitle{align-items:flex-start;flex-direction:column;gap:1px;border-radius:16px;padding:6px 12px}
 }
+
+#villageSurface{position:absolute;inset:0;pointer-events:auto;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
+#villageSurface:active{cursor:grabbing}
+#villageSurface button{position:absolute;transform:translate(-50%,-50%);padding:0;line-height:26px;letter-spacing:0;border-radius:10px;touch-action:none}
+#villageSurface button span{display:block;color:#105c4d;background:#fffef4;box-shadow:0 1px 7px #102c2855;border-radius:inherit}
+#villageSurface button:is(:hover,:focus-visible,[aria-pressed=true]) span{background:var(--jade);color:white}
+#villageSurface button i{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%}
+#villageSurface button:hover i{box-shadow:inset 0 0 0 2px var(--jade)}
+#villageSurface button:not(:disabled):hover{background:transparent}
+#villageChoice{gap:4px;max-width:calc(100vw - 20px);width:max-content;padding:6px 7px 6px 16px;pointer-events:auto}
+#villageChoice>div{min-width:0;padding-right:6px;line-height:1.45;overflow-wrap:anywhere}
+#villageDistance{display:block;color:#46665c;font-size:12px}
+#villageGo,#villageCancel{flex:none;min-height:40px}
+#villageCancel{width:34px;font:23px/1 sans-serif;padding:0}
+#villageSurface button:has(span[hidden]){height:24px;background:none}
 
 </style>
 <main><img id="still" alt="荷花池模型渲染" src="views/entry.jpg">
@@ -304,7 +319,7 @@ body.flying #navigate{display:none}
 <details id="more"><summary>更多</summary>
 <div id="tools">
 <button id="change">看渲染图</button>
-<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 01089507bff0</small></div></details>
+<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 0a9d1b24e291</small></div></details>
 </aside>
 <div id="modes" role="group" aria-label="漫游模式" hidden>
  <button data-mode="orbit" aria-pressed="true" title="拖动旋转，滚轮缩放"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="6" transform="rotate(-32 12 12)"/></svg>自由</button>
@@ -354,9 +369,14 @@ body.flying #navigate{display:none}
  <div id="touchHelp">左手移动 · 右手滑动转向</div>
 </section>
 <section id="village" aria-label="模型总览" hidden>
- <canvas id="villagePins" aria-hidden="true"></canvas>
+ <div id="villageSurface"><canvas id="villagePins" aria-hidden="true"></canvas></div>
  <div id="villageTitle"><b>模型总览</b><span id="villageLocation"></span></div>
  <button id="closeVillage" aria-label="关闭总览，返回漫游">返回漫游</button>
+ <div id="villageChoice" hidden>
+  <div aria-live="polite"><b id="villageName"></b><small id="villageDistance"></small></div>
+  <button id="villageGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 11l8 2 2 8Z"/></svg>到这去</button>
+  <button id="villageCancel" aria-label="取消选择">×</button>
+ </div>
  <div id="villageTools">
   <button id="fitVillage">全图</button>
   <button id="findMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 0v5m0 14v5M0 12h5m14 0h5"/></svg>我的位置</button>
@@ -5805,17 +5825,22 @@ function makeWalkGuide(footprint,redraw){
  });
  $('#dismissDestinations').onclick=()=>dialog.close();
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ function preview(start,id){
+   const points=finder.plan(start,id);
+   const distance=points?finder.guidance(points,0).left:Infinity;
+   const text=!points?'暂不可达':distance<=.65?'当前位置':'约 '+Math.round(distance)+' 米';
+   return {goal:id,points,distance,text};
+ }
  function choose(state){
    // Use the same walkable route as guidance, including detours across the pond.
    const start=[state.x,state.y];
    for(const option of options){
      const {id,button}=option;
-     const path=finder.plan(start,id);
-     const distance=path?finder.guidance(path,state.yaw).left:Infinity;
+     const {points,distance,text}=preview(start,id);
      option.distance=distance;
-     button.disabled=!path;
+     button.disabled=!points;
      button.setAttribute('aria-current',String(id===goal));
-     button.querySelector('small').textContent=!path?'暂不可达':distance<=.65?'当前位置':'约 '+Math.round(distance)+' 米';
+     button.querySelector('small').textContent=text;
    }
    options.sort((a,b)=>a.distance-b.distance);
    list.replaceChildren(...options.map(o=>o.button));
@@ -5929,20 +5954,72 @@ function makeWalkGuide(footprint,redraw){
  function step(state,dt){
    if(driving&&!track.advance(state,dt))pause();
  }
- return {stop,pause,begin,choose,update,drawMap,step,remaining:()=>({points,goal}),isDriving:()=>driving};
+ return {stop,pause,begin,choose,preview,update,drawMap,step,remaining:()=>({points,goal}),isDriving:()=>driving};
 }
 
 // A temporary orthographic camera shares the loaded model. Never move the pilot
 // or the original guide's camera when panning or zooming this view.
-function makeVillage(state,navigation){
+function makeVillage(state,navigation,motion,startNavigation){
  const frame=$('#village'),canvas=$('#villagePins'),ctx=canvas.getContext('2d');
  const plus=$('#villagePlus'),minus=$('#villageMinus');
- let view,orbit,w,h,portrait;
+ const surface=$('#villageSurface'),tools=$('#villageTools'),choice=$('#villageChoice'),go=$('#villageGo');
+ let view,orbit,w,h,portrait,selection,tap;
+ const buttons={};
+ for(const [id,[name]] of Object.entries(stops)){
+   const button=document.createElement('button');
+   button.dataset.villageStop=id;
+   button.setAttribute('aria-label',name);
+   button.innerHTML='<span></span><i aria-hidden="true"></i>';
+   button.firstChild.textContent=name;
+   // Keyboard and assistive technology clicks do not produce pointer events.
+   button.onclick=e=>{if(!e.detail)select(id)};
+   surface.append(button);
+   buttons[id]=button;
+ }
+ function select(id){
+   const drone=state.kind==='drone';
+   const start=drone?motion.landing(state.x,state.y):[state.x,state.y];
+   selection=navigation.preview(start,id);
+   $('#villageName').textContent=stops[id][0];
+   $('#villageDistance').textContent=(drone?'切换步行 · ':'步行 · ')+selection.text;
+   go.disabled=!selection.points;
+   tools.hidden=true;choice.hidden=false;
+   draw();
+   (go.disabled?$('#villageCancel'):go).focus({preventScroll:true});
+ }
+ function cancelSelection(){
+   if(!selection)return false;
+   const {goal}=selection;
+   selection=null;
+   choice.hidden=true;tools.hidden=false;
+   draw();
+   (buttons[goal].hidden?$('#closeVillage'):buttons[goal]).focus({preventScroll:true});
+   return true;
+ }
+ $('#villageCancel').onclick=cancelSelection;
+ go.onclick=()=>{if(selection?.points)startNavigation(selection.goal)};
+ // OrbitControls captures pointers on the surface. Remember the pressed pin
+ // before capture, and invalidate the tap as soon as panning or pinching starts.
+ surface.onpointerdown=e=>{
+   tap=e.isPrimary&&e.button===0?{pointer:e.pointerId,x:e.clientX,y:e.clientY,id:e.target.closest('button')?.dataset.villageStop}:null;
+ };
+ function checkTap(e){
+   if(tap&&(e.pointerId!==tap.pointer||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>7))tap=null;
+ }
+ surface.onpointermove=checkTap;
+ surface.onpointercancel=surface.onwheel=()=>{tap=null};
+ surface.onpointerup=e=>{
+   checkTap(e);
+   if(!tap)return;
+   const {id}=tap;
+   tap=null;
+   if(id)select(id);else cancelSelection();
+ };
  function open(){
    frame.hidden=false;
    $('#villageLocation').textContent=(state.kind==='walk'?'步行':'无人机')+' · '+$('#here').textContent+'附近';
    view=new T.OrthographicCamera(-1,1,1,-1,.1,1600);
-   orbit=new T.OrbitControls(view,renderer.domElement);
+   orbit=new T.OrbitControls(view,surface);
    orbit.enableRotate=false;
    orbit.mouseButtons.LEFT=T.MOUSE.PAN;
    orbit.touches.ONE=T.TOUCH.PAN;
@@ -5952,6 +6029,8 @@ function makeVillage(state,navigation){
  }
  function close(){
    orbit.dispose();orbit=view=null;
+   tap=selection=null;
+   choice.hidden=true;tools.hidden=false;
    frame.hidden=true;
    canvas.width=canvas.height=1;
  }
@@ -6003,7 +6082,7 @@ function makeVillage(state,navigation){
    minus.disabled=view.zoom<=1;plus.disabled=view.zoom>=orbit.maxZoom;
    ctx.clearRect(0,0,w,h);
    const [x,y]=project([state.x,state.y]);
-   const {points,goal}=navigation.remaining();
+   const {points,goal}=selection||navigation.remaining();
    const path=points?.map(project)||[];
    if(path.length){
      ctx.lineJoin=ctx.lineCap='round';
@@ -6013,12 +6092,12 @@ function makeVillage(state,navigation){
      ctx.strokeStyle='#007960';ctx.lineWidth=4.5;ctx.stroke();
    }
    const occupied=[{left:x-23,right:x+23,top:y-23,bottom:y+23}];
-   for(const el of [$('#villageTools'),$('#villageTitle'),$('#closeVillage')])occupied.push(el.getBoundingClientRect());
-   const northX=w-35,northY=w<370?88:h-40;
+   for(const el of [selection?choice:tools,$('#villageTitle'),$('#closeVillage')])occupied.push(el.getBoundingClientRect());
+   const northX=w-35,northY=occupied[1].right>w-60?88:h-40;
    occupied.push({left:northX-21,right:northX+21,top:northY-21,bottom:northY+21});
    const size=w<600?12:14;
    ctx.font='600 '+size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   function label(u,v,title,bg,fg){
+   function label(u,v,title,bg,fg,button){
      const half=Math.ceil(ctx.measureText(title).width/2)+9;
      const side=half+29;
      const offsets=portrait?[[side,0],[-side,0],[0,-41],[0,41]]:[[0,-41],[0,41],[side,0],[-side,0]];
@@ -6034,6 +6113,12 @@ function makeVillage(state,navigation){
        occupied.push({left,right,top,bottom});
        ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(a,b);
        ctx.lineWidth=2;ctx.strokeStyle=bg;ctx.stroke();
+       if(button){
+         Object.assign(button.style,{left:a+'px',top:b+'px',width:2*half+'px',fontSize:size+'px'});
+         button.firstChild.hidden=false;
+         Object.assign(button.lastChild.style,{left:u-left+'px',top:v-top+'px'});
+         return;
+       }
        ctx.beginPath();ctx.roundRect(left,top,half*2,26,10);
        ctx.shadowColor='#102c2855';ctx.shadowBlur=6;
        ctx.fillStyle=bg;ctx.fill();ctx.shadowBlur=0;
@@ -6043,14 +6128,22 @@ function makeVillage(state,navigation){
    }
    const red='#b33c22',jade='#105c4d';
    label(x,y,'当前位置',red,'white');
-   const order=new Set([points&&goal,'gate','shrine','pond','visitor','museum','square',...Object.keys(stops)]);
+   for(const button of Object.values(buttons))button.hidden=true;
+   const order=new Set([(selection||points)&&goal,'gate','shrine','pond','visitor','museum','square',...Object.keys(stops)]);
    for(const id of order){
      if(!id)continue;
-     const [u,v]=project(coords[id]),target=points&&goal===id;
+     const [u,v]=project(coords[id]),target=!!(selection||points)&&goal===id;
      if(u<0||u>w||v<0||v>h||Math.hypot(x-u,y-v)<19)continue;
      if(!target&&view.zoom<1.5&&!['gate','shrine','pond','visitor','museum','square'].includes(id))continue;
      if(occupied.some(r=>u>r.left-6&&u<r.right+6&&v>r.top-6&&v<r.bottom+6))continue;
-     label(u,v,stops[id][0],target?jade:'#fffef4',target?'white':jade);
+     const button=buttons[id];
+     button.hidden=false;
+     button.setAttribute('aria-pressed',String(target));
+     // Keep the dot tappable even when there is no room for its label.
+     button.firstChild.hidden=true;
+     Object.assign(button.style,{left:u+'px',top:v+'px',width:'24px'});
+     Object.assign(button.lastChild.style,{left:'50%',top:'50%'});
+     label(u,v,stops[id][0],target?jade:'#fffef4',null,button);
      dot(u,v,target?7:4,jade);
      occupied.push({left:u-5,right:u+5,top:v-5,bottom:v+5});
    }
@@ -6065,7 +6158,7 @@ function makeVillage(state,navigation){
    ctx.rotate(direction(alpha));ctx.fillStyle=red;
    ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(5,-10);ctx.lineTo(-5,-10);ctx.fill();ctx.restore();
  }
- return {open,close,fit,draw,camera:()=>view};
+ return {open,close,fit,draw,cancelSelection,camera:()=>view};
 }
 
 // Keep manual cameras independent of the guide, the running route and OrbitControls.
@@ -6136,7 +6229,13 @@ const pilot=(()=>{
  const state={kind:'orbit'};
  let saved,spawn,look,joystick,lift,raf,last,notice,terrain;
  const active=()=>state.kind!=='orbit';
- const village=makeVillage(state,navigation);
+ const village=makeVillage(state,navigation,motion,id=>{
+   closeVillage(false);
+   if(state.kind==='drone')enter('walk');
+   navigation.begin(id);
+   fit();
+   $('#navigate').focus();
+ });
  function closeVillage(draw=true){
    if(!village.camera())return;
    village.close();
@@ -6293,7 +6392,10 @@ const pilot=(()=>{
  const used=['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
  window.addEventListener('keydown',e=>{
    if(!active()||destinations.open||e.ctrlKey||e.metaKey||e.altKey)return;
-   if(village.camera()){if(e.key==='Escape')closeVillage();return}
+   if(village.camera()){
+     if(e.key==='Escape'&&!village.cancelSelection())closeVillage();
+     return;
+   }
    if(e.key==='Escape'){if(shade.hidden)leave();else expandRadar(false);return}
    if(!used.includes(e.code)||e.target.tagName==='SELECT')return;
    navigation.pause();
