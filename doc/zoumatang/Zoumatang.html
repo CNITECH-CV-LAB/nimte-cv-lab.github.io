@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-release="0dd347014293">
+<html lang="zh-CN" data-release="01089507bff0">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>走马塘 · 小禾游记 | 进士古村三维导览</title>
 <script>
@@ -129,7 +129,7 @@ main.zoomable :is(canvas,#still):active{cursor:grabbing}
 }
 #arrival{font-weight:600}
 #notice:not(:has(#arrival[hidden])){flex-wrap:wrap;justify-content:center;border-radius:16px}
-#modes,#places,#pilotHelp,#radar,#touchHelp,#boundary{
+#modes,#places,#pilotHelp,#mapDock,#touchHelp,#boundary{
  position:fixed;display:flex;align-items:center;background:var(--paper);
  box-shadow:0 3px 20px #10281f26;border-radius:24px;padding:4px;gap:2px;z-index:3
 }
@@ -175,10 +175,21 @@ body.flying #navigate{display:none}
  .destinationSheet{max-height:80vh;max-height:80dvh}
  #destinationList{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 }
-#radar{top:18px;right:22px;display:block;padding:5px;border-radius:17px;cursor:zoom-in}
-#radar[aria-expanded=false]{width:230px}
+#mapDock{top:18px;right:22px;display:block;padding:5px;border-radius:17px;width:230px}
+#radar{display:block;text-align:left;padding:0;border-radius:13px;cursor:zoom-in}
+#radar[aria-expanded=false]{width:100%}
+#radar[aria-expanded=false]>span{min-height:34px;padding-right:55px}
+#radar[aria-expanded=true]{cursor:zoom-out}
+#showVillage{position:absolute;bottom:5px;right:5px;padding:0 10px;height:32px;color:white;background:var(--jade);font-weight:600}
+.expanded #showVillage{display:none}
+@media(max-width:840px){
+ body:not(.flying) #radar[aria-expanded=false] #alt{display:none}
+ body.flying #radar[aria-expanded=false] #alt{position:absolute;top:6px;left:6px;padding:2px 5px;background:var(--paper);border-radius:9px}
+ #radar[aria-expanded=false]>span{padding-right:44px}
+ #showVillage{height:31px;font-size:12px;padding:0 8px}
+}
 #mapShade{position:fixed;inset:0;background:#102a2766;z-index:6}
-#radar[aria-expanded=true]{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);z-index:7;cursor:zoom-out}
+#mapDock.expanded{width:auto;top:50%;left:50%;right:auto;transform:translate(-50%,-50%);z-index:7;cursor:zoom-out}
 #radar[aria-expanded=true] #localMap{width:min(90vw,150dvh,880px);height:auto;touch-action:none;user-select:none;cursor:grab}
 #radar[aria-expanded=true] #localMap:active{cursor:grabbing}
 #radar[aria-expanded=true]>span{font-size:14px;padding:8px}
@@ -198,8 +209,7 @@ body.flying #navigate{display:none}
  #modes{top:75px}
  body.piloting #modes{top:10px}
  #places{top:57px}
- #radar{top:10px;right:10px}
- #radar[aria-expanded=false]{width:165px}
+ #mapDock{top:10px;right:10px;width:165px}
  #radar>span{font-size:11px;padding:4px 3px 1px}
 }
 @media(max-width:620px){
@@ -207,16 +217,15 @@ body.flying #navigate{display:none}
  #modes button{font-size:12px;padding:7px 8px}
  #modes svg{width:14px;height:14px}
  #places{top:57px}
- #radar[aria-expanded=false]{width:136px}
+ #mapDock{width:136px}
  #radar>span{font-size:10px}
 }
 @media(max-height:560px){#modes{top:6px}}
 @media(max-height:560px) and (max-width:840px){body:not(.piloting) #modes{top:6px}body:not(.piloting) header{display:none}}
 @media(max-width:370px){
  #modes svg{display:none}
- #radar[aria-expanded=false]{width:clamp(104px,calc(100vw - 217px),126px)}
- #radar[aria-expanded=false] #alt{display:none}
- #radar{right:6px}
+ #mapDock{width:clamp(104px,calc(100vw - 217px),126px)}
+ #mapDock{right:6px}
  #places,#modes{left:6px}
 }
 @media(any-pointer:coarse),(max-width:740px){
@@ -266,6 +275,24 @@ body.flying #navigate{display:none}
  #destinationList button{gap:9px}
 }
 @media(max-height:560px) and (min-width:621px) and (max-width:840px){#directions{top:auto;bottom:60px;transform:translateX(-50%) scale(.85)}}
+#village{position:fixed;inset:0;pointer-events:none;z-index:5}
+#villageTitle,#closeVillage,#villageTools{position:absolute;display:flex;gap:8px;align-items:center;background:var(--paper);box-shadow:0 3px 18px #132c2530;border-radius:22px}
+#villageTitle,#closeVillage{top:max(12px,env(safe-area-inset-top));min-height:42px;padding:8px 14px}
+#villageTitle{left:12px;max-width:calc(100% - 126px)}
+#villageLocation{font-size:12px;line-height:1.4;color:#46665c}
+#villageTitle b{white-space:nowrap}
+#closeVillage{right:12px}
+#village button{pointer-events:auto;font-weight:600;touch-action:manipulation}
+#villageTools{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px;gap:3px}
+#villageTools button{height:38px}
+#villageTools button:nth-last-child(-n+2){font:21px/1 system-ui;width:39px;padding:0}
+#village button:disabled{cursor:default;opacity:.4}
+#village button:not(:disabled):hover{background:#d9e6dc}
+#village #findMe{display:flex;align-items:center;gap:6px;color:white;background:var(--jade)}
+#findMe svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+@media(max-width:480px){
+ #villageTitle{align-items:flex-start;flex-direction:column;gap:1px;border-radius:16px;padding:6px 12px}
+}
 
 </style>
 <main><img id="still" alt="荷花池模型渲染" src="views/entry.jpg">
@@ -277,7 +304,7 @@ body.flying #navigate{display:none}
 <details id="more"><summary>更多</summary>
 <div id="tools">
 <button id="change">看渲染图</button>
-<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 0dd347014293</small></div></details>
+<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 01089507bff0</small></div></details>
 </aside>
 <div id="modes" role="group" aria-label="漫游模式" hidden>
  <button data-mode="orbit" aria-pressed="true" title="拖动旋转，滚轮缩放"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="6" transform="rotate(-32 12 12)"/></svg>自由</button>
@@ -315,13 +342,27 @@ body.flying #navigate{display:none}
   <button id="stopNav" aria-label="结束导航" title="结束导航">×</button>
  </div>
  <div id="mapShade" hidden></div>
+ <div id="mapDock">
  <button id="radar" aria-expanded="false" title="放大小地图"><canvas id="localMap" width="440" height="226" aria-label="附近步道、荷池与朝向"></canvas>
- <span><span id="here"></span><span id="alt"></span><span id="mapAction" aria-hidden="true">放大</span></span></button>
+ <span><span id="here"></span><span id="alt"></span><span id="mapAction" aria-hidden="true" hidden>收起</span></span></button>
+ <button id="showVillage" title="查看模型总览与当前位置" aria-controls="village">总览</button>
+ </div>
  <div id="boundary" hidden>已到步行边界</div>
  <div id="pilotHelp"><span><kbd>WASD</kbd> 移动</span><span>拖动转向</span><span><kbd>Shift</kbd> 加速</span><span class="air"><kbd>Q</kbd> 降 <kbd>E</kbd> 升</span><span><kbd>Esc</kbd> 退出</span></div>
  <div id="stick" aria-label="拖动控制移动"><i></i></div>
  <div id="lift" class="air"><button aria-label="上升" data-lift="1">＋</button><button aria-label="下降" data-lift="-1">−</button></div>
  <div id="touchHelp">左手移动 · 右手滑动转向</div>
+</section>
+<section id="village" aria-label="模型总览" hidden>
+ <canvas id="villagePins" aria-hidden="true"></canvas>
+ <div id="villageTitle"><b>模型总览</b><span id="villageLocation"></span></div>
+ <button id="closeVillage" aria-label="关闭总览，返回漫游">返回漫游</button>
+ <div id="villageTools">
+  <button id="fitVillage">全图</button>
+  <button id="findMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 0v5m0 14v5M0 12h5m14 0h5"/></svg>我的位置</button>
+  <button id="villageMinus" aria-label="缩小总览">−</button>
+  <button id="villagePlus" aria-label="放大总览">＋</button>
+ </div>
 </section>
 
 <footer>
@@ -5888,7 +5929,143 @@ function makeWalkGuide(footprint,redraw){
  function step(state,dt){
    if(driving&&!track.advance(state,dt))pause();
  }
- return {stop,pause,begin,choose,update,drawMap,step,isDriving:()=>driving};
+ return {stop,pause,begin,choose,update,drawMap,step,remaining:()=>({points,goal}),isDriving:()=>driving};
+}
+
+// A temporary orthographic camera shares the loaded model. Never move the pilot
+// or the original guide's camera when panning or zooming this view.
+function makeVillage(state,navigation){
+ const frame=$('#village'),canvas=$('#villagePins'),ctx=canvas.getContext('2d');
+ const plus=$('#villagePlus'),minus=$('#villageMinus');
+ let view,orbit,w,h,portrait;
+ function open(){
+   frame.hidden=false;
+   $('#villageLocation').textContent=(state.kind==='walk'?'步行':'无人机')+' · '+$('#here').textContent+'附近';
+   view=new T.OrthographicCamera(-1,1,1,-1,.1,1600);
+   orbit=new T.OrbitControls(view,renderer.domElement);
+   orbit.enableRotate=false;
+   orbit.mouseButtons.LEFT=T.MOUSE.PAN;
+   orbit.touches.ONE=T.TOUCH.PAN;
+   orbit.zoomToCursor=true;
+   orbit.minZoom=1;orbit.maxZoom=16;
+   $('#closeVillage').focus();
+ }
+ function close(){
+   orbit.dispose();orbit=view=null;
+   frame.hidden=true;
+   canvas.width=canvas.height=1;
+ }
+ function center(x,y,zoom){
+   orbit.target.set(x,.86,-y);
+   view.position.copy(orbit.target).add(new T.Vector3(portrait?150:0,400,portrait?0:150));
+   view.zoom=zoom;
+   view.updateProjectionMatrix();
+   orbit.removeEventListener('change',repaint);
+   orbit.update();
+   orbit.addEventListener('change',repaint);
+ }
+ function reset(){center(34.5,3,1)}
+ function fit(){
+   w=main.clientWidth;h=main.clientHeight;
+   const density=Math.min(devicePixelRatio,2);
+   canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
+   ctx.setTransform(density,0,0,density,0,0);
+   // Fit both the village and the wider drone bounds, including the marker.
+   portrait=h-134>w-44;
+   const scale=Math.min((w-44)/(portrait?105:294),Math.max(90,h-144)/(portrait?294:105));
+   view.right=w/(2*scale);view.left=-view.right;
+   view.top=h/(2*scale);view.bottom=-view.top;
+   reset();
+ }
+ function zoom(amount){
+   view.zoom=Math.max(1,Math.min(view.zoom*amount,orbit.maxZoom));
+   view.updateProjectionMatrix();repaint();
+ }
+ $('#fitVillage').onclick=()=>{reset();repaint()};
+ $('#findMe').onclick=()=>{center(state.x,state.y,Math.max(3,view.zoom));repaint()};
+ plus.onclick=()=>zoom(1.5);
+ minus.onclick=()=>zoom(1/1.5);
+ function project([x,y]){
+   const p=vec([x,y,.86+floorLift(x,y)]).project(view);
+   return [(1+p.x)*w/2,(1-p.y)*h/2];
+ }
+ function direction(yaw){
+   const d=vec([Math.sin(yaw),Math.cos(yaw),0]).transformDirection(view.matrixWorldInverse);
+   return Math.atan2(d.x,d.y);
+ }
+ function dot(x,y,r,color){
+   ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+   ctx.fillStyle=color;ctx.fill();
+   ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();
+ }
+ function draw(){
+   view.updateMatrixWorld();
+   minus.disabled=view.zoom<=1;plus.disabled=view.zoom>=orbit.maxZoom;
+   ctx.clearRect(0,0,w,h);
+   const [x,y]=project([state.x,state.y]);
+   const {points,goal}=navigation.remaining();
+   const path=points?.map(project)||[];
+   if(path.length){
+     ctx.lineJoin=ctx.lineCap='round';
+     ctx.beginPath();
+     for(const p of path)ctx.lineTo(...p);
+     ctx.strokeStyle='#fffdf1';ctx.lineWidth=8;ctx.stroke();
+     ctx.strokeStyle='#007960';ctx.lineWidth=4.5;ctx.stroke();
+   }
+   const occupied=[{left:x-23,right:x+23,top:y-23,bottom:y+23}];
+   for(const el of [$('#villageTools'),$('#villageTitle'),$('#closeVillage')])occupied.push(el.getBoundingClientRect());
+   const northX=w-35,northY=w<370?88:h-40;
+   occupied.push({left:northX-21,right:northX+21,top:northY-21,bottom:northY+21});
+   const size=w<600?12:14;
+   ctx.font='600 '+size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   function label(u,v,title,bg,fg){
+     const half=Math.ceil(ctx.measureText(title).width/2)+9;
+     const side=half+29;
+     const offsets=portrait?[[side,0],[-side,0],[0,-41],[0,41]]:[[0,-41],[0,41],[side,0],[-side,0]];
+     for(const [dx,dy] of offsets){
+       const a=u+dx,b=v+dy,left=a-half,right=a+half,top=b-13,bottom=b+13;
+       if(left<5||right>w-5||top<5||bottom>h-5)continue;
+       if(occupied.some(r=>left<r.right+3&&right>r.left-3&&top<r.bottom+3&&bottom>r.top-3))continue;
+       // Keep turn segments legible, including long, straight stretches.
+       if(path.some(([a,b],i)=>{
+         const [c,d]=path[i-1]||path[i];
+         return Math.min(a,c)<right+4&&Math.max(a,c)>left-4&&Math.min(b,d)<bottom+4&&Math.max(b,d)>top-4;
+       }))continue;
+       occupied.push({left,right,top,bottom});
+       ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(a,b);
+       ctx.lineWidth=2;ctx.strokeStyle=bg;ctx.stroke();
+       ctx.beginPath();ctx.roundRect(left,top,half*2,26,10);
+       ctx.shadowColor='#102c2855';ctx.shadowBlur=6;
+       ctx.fillStyle=bg;ctx.fill();ctx.shadowBlur=0;
+       ctx.fillStyle=fg;ctx.fillText(title,a,b+1);
+       return;
+     }
+   }
+   const red='#b33c22',jade='#105c4d';
+   label(x,y,'当前位置',red,'white');
+   const order=new Set([points&&goal,'gate','shrine','pond','visitor','museum','square',...Object.keys(stops)]);
+   for(const id of order){
+     if(!id)continue;
+     const [u,v]=project(coords[id]),target=points&&goal===id;
+     if(u<0||u>w||v<0||v>h||Math.hypot(x-u,y-v)<19)continue;
+     if(!target&&view.zoom<1.5&&!['gate','shrine','pond','visitor','museum','square'].includes(id))continue;
+     if(occupied.some(r=>u>r.left-6&&u<r.right+6&&v>r.top-6&&v<r.bottom+6))continue;
+     label(u,v,stops[id][0],target?jade:'#fffef4',target?'white':jade);
+     dot(u,v,target?7:4,jade);
+     occupied.push({left:u-5,right:u+5,top:v-5,bottom:v+5});
+   }
+   ctx.save();ctx.translate(x,y);ctx.rotate(direction(state.yaw));
+   ctx.fillStyle='#b33c2236';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,39,-2.18,-.96);ctx.fill();
+   dot(0,0,15,red);
+   ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(8,8);ctx.lineTo(0,4);ctx.lineTo(-8,8);ctx.closePath();
+   ctx.fillStyle='white';ctx.fill();ctx.restore();
+   ctx.save();ctx.translate(northX,northY);
+   dot(0,0,20,'#fffdf5');
+   ctx.fillStyle=jade;ctx.fillText('北',0,1);
+   ctx.rotate(direction(alpha));ctx.fillStyle=red;
+   ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(5,-10);ctx.lineTo(-5,-10);ctx.fill();ctx.restore();
+ }
+ return {open,close,fit,draw,camera:()=>view};
 }
 
 // Keep manual cameras independent of the guide, the running route and OrbitControls.
@@ -5910,7 +6087,8 @@ const pilot=(()=>{
    shade.hidden=!open;
    radar.setAttribute('aria-expanded',String(open));
    radar.title=open?'拖动查看，轻点收起':'放大小地图';
-   $('#mapAction').textContent=open?'收起':'放大';
+   $('#mapDock').classList.toggle('expanded',open);
+   $('#mapAction').hidden=!open;
    // Draw the same live route at higher resolution when expanded.
    const scale=open?3:1;
    ctx.canvas.width=440*scale;ctx.canvas.height=226*scale;
@@ -5958,6 +6136,20 @@ const pilot=(()=>{
  const state={kind:'orbit'};
  let saved,spawn,look,joystick,lift,raf,last,notice,terrain;
  const active=()=>state.kind!=='orbit';
+ const village=makeVillage(state,navigation);
+ function closeVillage(draw=true){
+   if(!village.camera())return;
+   village.close();
+   panel.hidden=menu.hidden=false;
+   if(draw){fit();$('#showVillage').focus()}
+ }
+ $('#showVillage').onclick=()=>{
+   clearInput();
+   menu.hidden=panel.hidden=true;
+   village.open();
+   fit();
+ };
+ $('#closeVillage').onclick=()=>closeVillage();
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
  const selectMode=kind=>{
    if(destinations.open)destinations.close();
@@ -6033,6 +6225,7 @@ const pilot=(()=>{
  }
  function leave(redraw=true){
    if(!active())return;
+   closeVillage(false);
    clearInput();
    navigation.stop();
    selectMode('orbit');
@@ -6043,7 +6236,7 @@ const pilot=(()=>{
  function bind(canvas){
    menu.hidden=false;
    canvas.addEventListener('pointerdown',e=>{
-     if(!active()||look||e.button!==0)return;
+     if(!active()||village.camera()||look||e.button!==0)return;
      $('#navigate').blur();
      look={id:e.pointerId,x:e.clientX,y:e.clientY};
      canvas.setPointerCapture(e.pointerId);
@@ -6058,7 +6251,7 @@ const pilot=(()=>{
    });
    canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===look?.id)look=null});
    canvas.addEventListener('wheel',e=>{
-     if(state.kind!=='drone')return;
+     if(state.kind!=='drone'||village.camera())return;
      e.preventDefault();
      state.height=clamp(state.height-clamp(e.deltaY*(e.deltaMode ? .25 : .023),-5,5),2,110);
      requestDraw();
@@ -6100,6 +6293,7 @@ const pilot=(()=>{
  const used=['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
  window.addEventListener('keydown',e=>{
    if(!active()||destinations.open||e.ctrlKey||e.metaKey||e.altKey)return;
+   if(village.camera()){if(e.key==='Escape')closeVillage();return}
    if(e.key==='Escape'){if(shade.hidden)leave();else expandRadar(false);return}
    if(!used.includes(e.code)||e.target.tagName==='SELECT')return;
    navigation.pause();
@@ -6135,6 +6329,7 @@ const pilot=(()=>{
    if(navigation.isDriving()||side||forward||up||turn||tilt)raf=requestAnimationFrame(tick);
  }
  function pose(){
+   if(village.camera()){village.draw();return}
    const {x,y,kind,height,pitch,yaw}=state;
    const z=kind==='walk'?2.43+floorLift(x,y):.82+height;
    camera.position.set(x,z,-y);
@@ -6207,7 +6402,7 @@ const pilot=(()=>{
    $('#here').textContent=stops[nearest][0];
    $('#alt').textContent=kind==='walk'?'步行':'高 '+height.toFixed(1)+' m';
  }
- return {active,leave,bind,pose,startWalk:spot=>enter('walk',spot)};
+ return {active,leave,bind,pose,view:village.camera,fitOverview:village.fit,startWalk:spot=>enter('walk',spot)};
 })();
 
 const main=$('main');
@@ -6298,13 +6493,14 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){printing=false;show(17);display()}
 });
 function repaint(){
- if(ready&&!printing){pose();renderer.render(scene,camera)}
+ if(ready&&!printing){pose();renderer.render(scene,pilot.view()||camera)}
  if(!pilot.active()&&(ready||flat))overlay();
 }
 function fit(draw=true){
  const w=main.clientWidth,h=main.clientHeight,ratio=w/h,shot=shots[mode];
  renderer.setSize(w,h);
- if(pilot.active()){
+ if(pilot.view())pilot.fitOverview();
+ else if(pilot.active()){
   camera.aspect=ratio;camera.fov=ratio<1?84:70;
  }else if(shot[2]){
   const d=Math.max(mode===0?150:shot[2],ratio*(mode===0?110:shot[2]*views[mode][7]/2100))*.52;
