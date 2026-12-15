@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-release="c0f8c2895e56">
+<html lang="zh-CN" data-release="0dd347014293">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>走马塘 · 小禾游记 | 进士古村三维导览</title>
 <script>
@@ -143,9 +143,40 @@ body.piloting main{height:100%;touch-action:none;user-select:none}
 body.piloting main canvas{cursor:grab;touch-action:none}
 body.piloting main canvas:active{cursor:grabbing}
 body.piloting #modes{top:18px}
-#places{left:22px;top:69px;padding:4px 7px 4px 5px;gap:5px}
-#homePose{font-size:19px;padding:3px 8px;line-height:24px}
+#places{left:22px;top:70px;gap:4px}
+#places button,#dismissDestinations{display:inline-flex;align-items:center;justify-content:center;min-height:38px}
+#places svg,#destinations svg{display:block;flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#navigate{background:var(--jade);color:white;font-size:14px;font-weight:600;line-height:1.4;padding:8px 13px;gap:7px}
+#navigate:hover{background:#115544}
+#navigate svg:last-child{width:14px;height:14px}
+#homePose,#dismissDestinations{width:38px;padding:0}
+body.flying #navigate{display:none}
+#destinations{position:fixed;inset:124px auto auto 22px;margin:0;padding:0;width:min(338px,96vw);
+ border:0;border-radius:20px;background:#fffdf7;color:var(--ink);box-shadow:0 16px 52px #122d2640;overflow:hidden;max-height:none}
+#destinations::backdrop{background:#112b222e}
+.destinationSheet{display:flex;flex-direction:column;max-height:calc(100vh - 145px);max-height:calc(100dvh - 145px)}
+.destinationHeading{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 19px;border-bottom:1px solid #e1e9e1}
+#destinationTitle{margin:0;font-size:17px;line-height:1.45;font-weight:650;letter-spacing:.03em}
+.destinationHeading span{font-size:12px;line-height:1.5;color:#546e65}
+#dismissDestinations{margin-left:auto;flex:none;background:#edf2eb}
+#destinationList{overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 10px;scrollbar-width:thin;scrollbar-color:#b3c9bf transparent}
+#destinationList button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;
+ text-align:left;padding:9px 11px;min-height:52px;border-radius:12px;line-height:1.5;font-size:15px;letter-spacing:.02em;white-space:normal;overflow-wrap:anywhere}
+#destinationList svg{width:34px;height:34px;padding:7px;background:#e6f1e9;color:#166652;stroke-width:1.6;border-radius:11px}
+#destinationList :is([data-destination=cafe],[data-destination=cakes],[data-destination=noodles]) svg{background:#f8eddd;color:#9b552a}
+#destinationList :is([data-destination=pond],[data-destination=ticket]) svg{background:#e5f1f4;color:#286c80}
+#destinationList small{font-size:12px;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums;color:#526e65}
+#destinationList [aria-current=true]{background:#deefe5;font-weight:600}
+#destinationList [aria-current=true] svg{background:var(--jade);color:white}
+#destinationList button:focus-visible{outline:2px solid var(--jade);outline-offset:-2px}
+@media(max-width:620px),(max-height:560px){
+ #destinations{inset:auto 0 0;margin:auto;width:min(100%,480px);max-width:100%;border-radius:22px 22px 0 0}
+ #destinations::backdrop{background:#0c241e66}
+ .destinationSheet{max-height:80vh;max-height:80dvh}
+ #destinationList{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
 #radar{top:18px;right:22px;display:block;padding:5px;border-radius:17px;cursor:zoom-in}
+#radar[aria-expanded=false]{width:230px}
 #mapShade{position:fixed;inset:0;background:#102a2766;z-index:6}
 #radar[aria-expanded=true]{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);z-index:7;cursor:zoom-out}
 #radar[aria-expanded=true] #localMap{width:min(90vw,150dvh,880px);height:auto;touch-action:none;user-select:none;cursor:grab}
@@ -153,9 +184,10 @@ body.piloting #modes{top:18px}
 #radar[aria-expanded=true]>span{font-size:14px;padding:8px}
 #radar[aria-expanded=true] #here{max-width:52vw}
 #mapAction{color:var(--jade);font-weight:600}
-#localMap{position:static;display:block;width:220px;height:113px;border-radius:13px}
+#localMap{position:static;display:block;width:100%;height:auto;border-radius:13px}
 #radar>span{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 2px;gap:5px;font-size:12px}
-#here{font-weight:600;max-width:124px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#here{font-weight:600;min-width:0;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.35;text-align:left}
+#alt,#mapAction{flex:none}
 #alt{color:#a8442d;font-variant-numeric:tabular-nums}
 #pilotHelp,#touchHelp,#boundary{bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap;gap:16px;font-size:13px;padding:11px 19px;pointer-events:none}
 #pilotHelp kbd{font:600 12px system-ui;color:var(--jade);padding:2px 5px;border:1px solid #b3c8c0;border-radius:5px;background:#edf3ed}
@@ -167,24 +199,22 @@ body.piloting #modes{top:18px}
  body.piloting #modes{top:10px}
  #places{top:57px}
  #radar{top:10px;right:10px}
- #localMap{width:155px;height:80px}
+ #radar[aria-expanded=false]{width:165px}
  #radar>span{font-size:11px;padding:4px 3px 1px}
- #here{max-width:85px}
 }
 @media(max-width:620px){
  #modes{top:65px}
- #modes button{font-size:12px;padding:7px 9px}
+ #modes button{font-size:12px;padding:7px 8px}
  #modes svg{width:14px;height:14px}
- #places{top:54px}
- #localMap{width:126px;height:65px}
- #here{max-width:64px}
+ #places{top:57px}
+ #radar[aria-expanded=false]{width:136px}
  #radar>span{font-size:10px}
 }
 @media(max-height:560px){#modes{top:6px}}
 @media(max-height:560px) and (max-width:840px){body:not(.piloting) #modes{top:6px}body:not(.piloting) header{display:none}}
 @media(max-width:370px){
  #modes svg{display:none}
- #localMap{width:clamp(94px,calc(100vw - 227px),116px);height:auto}
+ #radar[aria-expanded=false]{width:clamp(104px,calc(100vw - 217px),126px)}
  #radar[aria-expanded=false] #alt{display:none}
  #radar{right:6px}
  #places,#modes{left:6px}
@@ -200,41 +230,42 @@ body.piloting #modes{top:18px}
  #touchHelp{display:block;font-size:11px;padding:5px 11px;bottom:6px}
  #boundary{bottom:155px}
 }
-#navigate{background:var(--jade);color:white;border-radius:19px;padding:7px 8px 7px 12px;font-size:13px;width:115px}
-#navigate option{background:var(--paper);color:var(--ink)}
-body.flying #navigate{display:none}
-body.flying #places{padding:4px}
 #directions{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:4;
  display:flex;align-items:center;gap:10px;max-width:96%;padding:9px 7px 9px 11px;
  border-radius:18px;background:var(--paper);box-shadow:0 3px 20px #10281f26}
 #navArrow{display:grid;place-items:center;border-radius:50%;background:var(--jade);color:#fff;
  width:40px;height:40px;flex:none;font:bold 29px/1 system-ui}
-#navDetails{min-width:128px;max-width:205px}
-#navDetails>div{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#navDetails{min-width:0;max-width:214px;line-height:1.4}
+#navDetails>div{display:flex;align-items:center;flex-wrap:wrap;gap:1px 7px}
 #navTurn{font-size:16px}
-#navTarget{display:block;margin-top:3px;font-size:13px;color:#497066;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#navTarget{display:block;margin-top:3px;font-size:13px;color:#497066;overflow-wrap:anywhere}
 #navMeters{font-size:12px;color:#a33e27;font-variant-numeric:tabular-nums}
+#autoWalk,#stopNav{flex:none}
 #autoWalk{background:#186957;color:white;padding:9px 13px;font-weight:600}
 #autoWalk[aria-pressed=true]{background:#aa422a}
 #stopNav{font:22px/1 sans-serif;padding:6px}
-@media(max-width:970px){#directions{top:121px}}
+@media(min-width:841px) and (max-width:970px){#directions{max-width:calc(100vw - 548px)}}
 @media(max-width:840px){
- #directions{top:114px}
+ #directions{top:144px}
  #places{gap:2px}
- #navigate{font-size:12px;padding:6px 4px 6px 7px;width:90px}
- #homePose{padding:3px 5px}
+ #navigate{font-size:13px;padding:8px 11px;gap:6px}
 }
-@media(max-width:520px){
- #directions{top:111px;width:max-content;padding:7px;gap:6px}
+@media(max-width:620px){
+ #directions{top:125px;width:max-content;padding:7px;gap:6px}
  #navTurn{font-size:14px}
- #navMeters,#navTarget{font-size:11px}
- #navDetails{min-width:106px;max-width:calc(100vw - 182px)}
+ #navMeters,#navTarget{font-size:12px}
+ #navDetails{max-width:min(190px,calc(96vw - 151px))}
  #navArrow{width:34px;height:34px;font-size:24px}
  #autoWalk{font-size:12px;padding:8px 10px}
  #stopNav{padding:4px}
 }
-@media(max-width:370px){#navigate{width:76px}#homePose{padding:3px}}
-@media(max-height:560px) and (min-width:621px) and (max-width:970px){#directions{top:auto;bottom:60px;transform:translateX(-50%) scale(.85)}}
+@media(max-width:370px){
+ #navigate{gap:4px;padding:8px}
+ #places button{min-height:36px}
+ #homePose{width:34px}
+ #destinationList button{gap:9px}
+}
+@media(max-height:560px) and (min-width:621px) and (max-width:840px){#directions{top:auto;bottom:60px;transform:translateX(-50%) scale(.85)}}
 
 </style>
 <main><img id="still" alt="荷花池模型渲染" src="views/entry.jpg">
@@ -246,7 +277,7 @@ body.flying #places{padding:4px}
 <details id="more"><summary>更多</summary>
 <div id="tools">
 <button id="change">看渲染图</button>
-<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 c0f8c2895e56</small></div></details>
+<a href="index.html">首页</a><a id="choice" href="?lite">轻量导览</a><small>版本 0dd347014293</small></div></details>
 </aside>
 <div id="modes" role="group" aria-label="漫游模式" hidden>
  <button data-mode="orbit" aria-pressed="true" title="拖动旋转，滚轮缩放"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="6" transform="rotate(-32 12 12)"/></svg>自由</button>
@@ -255,9 +286,27 @@ body.flying #places{padding:4px}
 </div>
 <section id="pilot" aria-label="手动漫游" hidden>
  <div id="places">
-  <select id="navigate" aria-label="选择步行导航目的地"><option value="">导航至景点</option></select>
-  <button id="homePose" title="回到出发点并重置朝向" aria-label="回到出发点">↺</button>
+  <button id="navigate" aria-haspopup="dialog" aria-controls="destinations">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+   导航至景点
+   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+  </button>
+  <button id="homePose" title="回到出发点并重置朝向" aria-label="回到出发点">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.4 8.4 0 1 1 1 6M4 4v6h6"/></svg>
+  </button>
  </div>
+ <dialog id="destinations" aria-labelledby="destinationTitle">
+  <div class="destinationSheet">
+   <div class="destinationHeading">
+    <h2 id="destinationTitle">选择目的地</h2>
+    <span>按步行距离排序</span>
+    <button id="dismissDestinations" aria-label="关闭目的地列表">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+   </div>
+   <div id="destinationList"></div>
+  </div>
+ </dialog>
  <div id="directions" hidden>
   <span id="navArrow" aria-hidden="true">↑</span>
   <div id="navDetails"><div><b id="navTurn" role="status"></b><span id="navMeters"></span></div>
@@ -5685,12 +5734,53 @@ go.onclick=()=>{
 // Manual navigation owns its own destination. The original guide remains paused.
 function makeWalkGuide(footprint,redraw){
  const finder=makeWayfinding(walk,footprint,route);
- const pick=$('#navigate'),bar=$('#directions'),auto=$('#autoWalk');
+ const dialog=$('#destinations'),list=$('#destinationList');
+ const bar=$('#directions'),auto=$('#autoWalk');
  const arrow=$('#navArrow'),target=$('#navTarget'),turn=$('#navTurn');
  const meters=$('#navMeters');
  let track,goal,points,driving=false,arrived=false;
  let ribbon,marker,stamp;
- for(const [id,[label]] of Object.entries(stops))pick.add(new Option(label,id));
+ const icons={
+   gate:'M2 7q10-1 10-5 0 4 10 5l-3 2H5ZM6 9v12m12-12v12M3 13h18M9 14v7m6-7v7',
+   visitor:'M4 21V4h16v17M2 21h20M9 10a3 3 0 1 1 6 0v1H9ZM9 21v-6h6v6',
+   cafe:'M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M3 21h17M8 5V2m5 3V2',
+   ticket:'M2 13h20l-4 5H6ZM5 13V8h14v5M3 8l4-4h10l4 4M2 21q2-2 5 0 2 1 5-1 3 2 5 1 3-2 5 0',
+   cakes:'M3 12q1-4 4-4 2-4 5-1 4-3 6 1 3 0 3 4v7H3ZM3 13q3-2 6 0t6 0 6 0M12 6V3',
+   noodles:'M2 12h20q-1 7-10 8-9-1-10-8ZM8 21h8M5 12V7h5v5M4 7l16-5M5 9l16-4',
+   pond:'M12 19Q4 12 12 3q8 9 0 16Zm0 0Q3 19 2 9q4 0 6 3m4 7q9 0 10-10-4 0-6 3M5 21h14',
+   square:'M3 20h18M5 17V8h14v9M3 8l9-5 9 5ZM9 11v6m6-6v6',
+   silk:'M6 5h12v14H6ZM4 3h16M4 21h16M9 12l3-4 3 4-3 4Z',
+   shrine:'M2 8q6 0 10-5 4 5 10 5l-3 2H5ZM5 10v10m14-10v10M9 20v-7h6v7M2 21h20',
+   museum:'M12 7Q8 4 2 5v13q6-1 10 2 4-3 10-2V5q-6-1-10 2Zm0 0v13M6 9l2 1m-2 3 2 1m8-4 2-1m-2 5 2-1'
+ };
+ const options=Object.entries(stops).map(([id,[label]])=>{
+   const button=document.createElement('button');
+   button.dataset.destination=id;
+   button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path/></svg><span></span><small></small>';
+   button.querySelector('path').setAttribute('d',icons[id]||icons.gate);
+   button.querySelector('span').textContent=label;
+   button.onclick=()=>{dialog.close();begin(id)};
+   return {id,button};
+ });
+ $('#dismissDestinations').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ function choose(state){
+   // Use the same walkable route as guidance, including detours across the pond.
+   const start=[state.x,state.y];
+   for(const option of options){
+     const {id,button}=option;
+     const path=finder.plan(start,id);
+     const distance=path?finder.guidance(path,state.yaw).left:Infinity;
+     option.distance=distance;
+     button.disabled=!path;
+     button.setAttribute('aria-current',String(id===goal));
+     button.querySelector('small').textContent=!path?'暂不可达':distance<=.65?'当前位置':'约 '+Math.round(distance)+' 米';
+   }
+   options.sort((a,b)=>a.distance-b.distance);
+   list.replaceChildren(...options.map(o=>o.button));
+   dialog.showModal();
+   list.scrollTop=0;
+ }
  function setDriving(on){
    driving=on;
    auto.textContent=on?'暂停':'自动走';
@@ -5712,11 +5802,6 @@ function makeWalkGuide(footprint,redraw){
    bar.hidden=false;
    redraw();
  }
- pick.onchange=()=>{
-   const id=pick.value;
-   pick.value='';pick.blur();
-   if(id)begin(id);
- };
  $('#stopNav').onclick=()=>{stop();redraw()};
  auto.onclick=()=>{
    if(!track||arrived||!points)return;
@@ -5803,7 +5888,7 @@ function makeWalkGuide(footprint,redraw){
  function step(state,dt){
    if(driving&&!track.advance(state,dt))pause();
  }
- return {stop,pause,begin,update,drawMap,step,isDriving:()=>driving};
+ return {stop,pause,begin,choose,update,drawMap,step,isDriving:()=>driving};
 }
 
 // Keep manual cameras independent of the guide, the running route and OrbitControls.
@@ -5812,6 +5897,7 @@ const pilot=(()=>{
 ;
  const motion=makeMotion(footprint);
  const navigation=makeWalkGuide(footprint,requestDraw);
+ const destinations=$('#destinations');
  const menu=$('#modes'), panel=$('#pilot'),pad=$('#stick');
  const ctx=$('#localMap').getContext('2d');
  const radar=$('#radar'),shade=$('#mapShade');
@@ -5874,6 +5960,7 @@ const pilot=(()=>{
  const active=()=>state.kind!=='orbit';
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
  const selectMode=kind=>{
+   if(destinations.open)destinations.close();
    if(!shade.hidden)expandRadar(false);
    state.kind=kind;
    for(const b of menu.children)b.setAttribute('aria-pressed',String(b.dataset.mode===kind));
@@ -5978,6 +6065,10 @@ const pilot=(()=>{
    },{passive:false});
  }
  for(const b of menu.children)b.onclick=()=>enter(b.dataset.mode);
+ $('#navigate').onclick=()=>{
+   clearInput();
+   navigation.choose(state);
+ };
  $('#homePose').onclick=()=>{clearInput();Object.assign(state,spawn);requestDraw()};
  function steer(e){
    if(joystick!==e.pointerId)return;
@@ -6008,7 +6099,7 @@ const pilot=(()=>{
  }
  const used=['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
  window.addEventListener('keydown',e=>{
-   if(!active()||e.ctrlKey||e.metaKey||e.altKey)return;
+   if(!active()||destinations.open||e.ctrlKey||e.metaKey||e.altKey)return;
    if(e.key==='Escape'){if(shade.hidden)leave();else expandRadar(false);return}
    if(!used.includes(e.code)||e.target.tagName==='SELECT')return;
    navigation.pause();
