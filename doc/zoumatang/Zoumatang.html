@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-release="622596924d41">
+<html lang="zh-CN" data-release="77f8abac32fa">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>走马塘 · 小禾游记 | 进士古村三维导览</title>
 <script>
@@ -28,6 +28,7 @@ async function checkTourVersion(){
 const checkingVersion=checkTourVersion();
 window.addEventListener('pageshow',event=>{if(event.persisted)checkTourVersion()});
 </script>
+<link rel="preload" as="fetch" crossorigin href="stream/start-586c7a2b8f.bin">
 <style>
 *{box-sizing:border-box}
 :root{--paper:#fffdf5f7;--ink:#163f38;--jade:#186957;--red:#b44630}
@@ -307,6 +308,12 @@ body.flying #navigate{display:none}
 #villageCancel{width:34px;font:23px/1 sans-serif;padding:0}
 #villageSurface button:has(span[hidden]){height:24px;background:none}
 
+#detailProgress{position:fixed;z-index:6;bottom:0;left:0;width:100%;height:3px;pointer-events:none;appearance:none;border:0;background:#ffffff48;color:var(--jade)}
+#detailProgress::-webkit-progress-bar{background:transparent}
+#detailProgress::-webkit-progress-value{background:var(--jade)}
+#detailProgress::-moz-progress-bar{background:var(--jade)}
+#retryDetail{position:fixed;z-index:5;right:12px;bottom:max(12px,env(safe-area-inset-bottom));box-shadow:0 2px 8px #162b2626;color:white;background:var(--jade)}
+@media(max-width:740px){#retryDetail{bottom:165px}}
 </style>
 <main><img id="still" alt="荷花池模型渲染" src="views/entry.jpg">
 <div id="map" hidden><svg id="lines" xmlns="http://www.w3.org/2000/svg"></svg><div id="pins"></div></div>
@@ -317,8 +324,9 @@ body.flying #navigate{display:none}
 <details id="more"><summary>更多</summary>
 <div id="tools">
 <button id="change">看渲染图</button>
-<small>版本 622596924d41</small></div></details>
+<small>版本 77f8abac32fa</small></div></details>
 </aside>
+<progress id="detailProgress" aria-label="后台加载场景细节" hidden></progress><button id="retryDetail" hidden>重试加载细节</button>
 <div id="modes" role="group" aria-label="漫游模式" hidden>
  <button data-mode="orbit" aria-pressed="true" title="拖动旋转，滚轮缩放"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="6" transform="rotate(-32 12 12)"/></svg>自由</button>
  <button data-mode="walk" aria-pressed="false" title="在可通行区域内自由步行"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 4 5 4 1M12 8l-2 7 5 2 1 5M10 15l-2 4-4 2"/></svg>步行</button>
@@ -6625,65 +6633,237 @@ function loadFailed(error){
    error.name==='NotSupportedError'?error.message:'三维场景加载失败，请检查网络后重试。';
  $('#notice').hidden=$('#retry').hidden=false;
 }
-// Lossless assembly of the village GLB.
-async function fetchVillage() {
- const {size,segments,images}={"size":331716056,"segments":[{"path":"scene0/part00-e4e36ceddf.bin","bytes":9370036,"start":0,"end":33554432},{"path":"scene0/part01-e8233c97e1.bin","bytes":16894280,"start":33554432,"end":67108864},{"path":"scene0/part02-2f3901e2d0.bin","bytes":17518633,"start":67108864,"end":100663296},{"path":"scene0/part03-15de07c070.bin","bytes":3561776,"start":100663296,"end":134217728},{"path":"scene1/part04-5812a83a8d.bin","bytes":16709418,"start":134217728,"end":167772160},{"path":"scene1/part05-3306bfac96.bin","bytes":12270797,"start":167772160,"end":201326592},{"path":"scene1/part06-f37668c30c.bin","bytes":12296891,"start":201326592,"end":234881024},{"path":"scene1/part07-4e0de6589a.bin","bytes":13124172,"start":234881024,"end":251658240},{"path":"scene2/part08-25f5fc4f3b.bin","bytes":10410495,"start":251658240,"end":268435456},{"path":"scene2/part09-a39bd9010a.bin","bytes":10073129,"start":268435456,"end":285212672},{"path":"scene2/part10-fb7a95f8c6.bin","bytes":11991179,"start":285212672,"end":301989888},{"path":"scene2/part11-507b1e58cf.bin","bytes":21592941,"start":301989888,"end":331716056}],"images":[{"path":"textures/ink0-2ce549ccce.bin","bytes":17145092,"spans":[[31581040,0,3786719],[38310624,3786719,7557979],[42480532,7557979,10941215],[94549788,10941215,14843759],[98630476,14843759,17145092]]},{"path":"textures/ink1-b62a6d089c.bin","bytes":17422675,"spans":[[100931940,0,2449312],[103381892,2449312,5975474],[112858096,5975474,9466283],[116350572,9466283,12400508],[119284928,12400508,14489927],[127230680,14489927,17422675]]},{"path":"textures/ink2-748836eedf.bin","bytes":18233861,"spans":[[130355416,0,3473678],[160520140,3473678,5937380],[163878852,5937380,9346743],[171486640,9346743,11308410],[173450740,11308410,14768409],[176910996,14768409,18233861]]},{"path":"textures/directory.png","bytes":9459399,"spans":[[213675416,0,9459399]]},{"path":"textures/ink4-5a86a6d4af.bin","bytes":11508827,"spans":[[180376704,0,3252953],[186627432,3252953,5721077],[192363788,5721077,7034637],[202410728,7034637,9218579],[204595056,9218579,11508827]]}]};
- const total=[...segments,...images].reduce((s,f)=>s+f.bytes,0);
- let done=0, pending=true;
- const controller=new AbortController();
- const progress=()=>{if(pending)msg.textContent='正在加载三维场景　'+Math.floor(100*done/total)+'%　·　'+Math.floor(done/1048576)+' / '+Math.ceil(total/1048576)+' MiB'};
- async function get(f) {
-   for(let attempt=0;attempt<3;attempt++) {
-     let read=0;
-     try{
-       const res=await fetch(f.path,{signal:controller.signal,cache:attempt?'reload':'default'});
-       if(!res.ok)throw Error(f.path+' HTTP '+res.status);
-       const reader=res.body.getReader(),bytes=new Uint8Array(f.bytes);
-       while(true){
-         const {value,done:ended}=await reader.read();
-         if(ended)break;
-         bytes.set(value,read);read+=value.length;done+=value.length;progress();
-       }
-       if(read!==f.bytes)throw Error('文件不完整 '+f.path);
-       return bytes;
-     }catch(e){
-       done-=read;
-       if(controller.signal.aborted||attempt===2)throw e;
-       await new Promise(r=>setTimeout(r,(attempt+1)*450));
-     }
-   }
- }
- // Limit peak memory on mobile. Only keep three downloads in flight.
- const glb=new Uint8Array(size);
- async function workers(files,consume){
-   let next=0;
-   await Promise.all(Array.from({length:3},async()=>{
-     while(next<files.length){
-       const part=files[next++];
-       await consume(part,await get(part));
-     }
-   }));
- }
- try{
-   progress();
-   await workers(segments,async(part,packed)=>{
-     const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
-     const reader=stream.getReader();
-     let ptr=part.start;
+// Only the hosted tour streams. The offline HTML keeps the original complete GLB.
+const villageFiles={"base":[{"path":"stream/start-586c7a2b8f.bin","bytes":14245235,"offset":0}],"rawSize":38379908,"details":[{"path":"stream/canopy-d997102073.bin","bytes":3739940,"x":-78,"z":-22,"kind":"canopy"},{"path":"stream/texture-2fcbb39c6f.bin","bytes":1474090,"x":-78,"z":-22,"kind":"texture"},{"path":"stream/district-68ec8d92b4.bin","bytes":4202836,"x":-56,"z":-15,"kind":"district"},{"path":"stream/canopy-33d83132d1.bin","bytes":1734627,"x":-51,"z":-28,"kind":"canopy"},{"path":"stream/statues-64607289a1.bin","bytes":12899095,"x":-51,"z":-28,"kind":"statues"},{"path":"stream/texture-ce4bb1e701.bin","bytes":5012078,"x":-51,"z":-28,"kind":"texture"},{"path":"stream/canopy-b900aca74b.bin","bytes":803818,"x":-51,"z":-3,"kind":"canopy"},{"path":"stream/lotus-e787eb37b7.bin","bytes":1268755,"x":-51,"z":-3,"kind":"lotus"},{"path":"stream/texture-ea3432e9e2.bin","bytes":259698,"x":-51,"z":-3,"kind":"texture"},{"path":"stream/canopy-07c770cbbc.bin","bytes":285252,"x":-24,"z":-9,"kind":"canopy"},{"path":"stream/lotus-28ba8722a1.bin","bytes":1513513,"x":-24,"z":-9,"kind":"lotus"},{"path":"stream/lotus-aa1bc0025c.bin","bytes":7321671,"x":1,"z":0,"kind":"lotus"},{"path":"stream/texture-0c9a05b0c7.bin","bytes":761848,"x":1,"z":0,"kind":"texture"},{"path":"stream/district-9e84b75646.bin","bytes":6894438,"x":6,"z":0,"kind":"district"},{"path":"stream/canopy-bba65c5dea.bin","bytes":6912872,"x":12,"z":29,"kind":"canopy"},{"path":"stream/texture-dc67cbaafa.bin","bytes":725028,"x":12,"z":29,"kind":"texture"},{"path":"stream/canopy-332650e51d.bin","bytes":6456718,"x":47,"z":-7,"kind":"canopy"},{"path":"stream/texture-779d63187f.bin","bytes":565656,"x":47,"z":-7,"kind":"texture"},{"path":"stream/canopy-db681e40ca.bin","bytes":9584284,"x":60,"z":23,"kind":"canopy"},{"path":"stream/texture-8611a5fc37.bin","bytes":672248,"x":60,"z":23,"kind":"texture"},{"path":"stream/canopy-8cb5abcc18.bin","bytes":4365191,"x":90,"z":8,"kind":"canopy"},{"path":"stream/texture-2c34b545f4.bin","bytes":781646,"x":90,"z":8,"kind":"texture"},{"path":"stream/canopy-ac115ba9d1.bin","bytes":11380774,"x":115,"z":0,"kind":"canopy"},{"path":"stream/texture-9e140c23e9.bin","bytes":2530122,"x":115,"z":0,"kind":"texture"},{"path":"stream/district-48b5727929.bin","bytes":2554973,"x":125,"z":5,"kind":"district"},{"path":"stream/canopy-60a86d9983.bin","bytes":11444012,"x":143,"z":7,"kind":"canopy"},{"path":"stream/texture-8622225735.bin","bytes":1498050,"x":143,"z":7,"kind":"texture"}]};
+const detailProgress=$('#detailProgress'),retryDetail=$('#retryDetail');
+const decoder=new TextDecoder();
+async function download(part,progress){
+ for(let attempt=0;;attempt++){
+   const controller=new AbortController();
+   let timer;
+   const timeout=()=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),25000)};
+   try{
+     timeout();
+     const res=await fetch(part.path,{signal:controller.signal,cache:attempt?'reload':'default'});
+     if(!res.ok)throw Error(part.path+' HTTP '+res.status);
+     const reader=res.body.getReader(),bytes=new Uint8Array(part.bytes);
+     let offset=0;
      while(true){
        const {value,done}=await reader.read();
        if(done)break;
-       glb.set(value,ptr);ptr+=value.length;
+       timeout();bytes.set(value,offset);offset+=value.length;
+       progress?.(offset);
      }
-     if(ptr!==part.end)throw Error('分段解压失败 '+part.path);
+     if(offset!==part.bytes)throw Error('文件不完整 '+part.path);
+     return bytes;
+   }catch(error){
+     controller.abort();
+     if(attempt===2)throw error;
+     await new Promise(r=>setTimeout(r,(attempt+1)*450));
+   }finally{clearTimeout(timer)}
+ }
+}
+async function inflate(bytes){
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+// Reverse the build's per-lane delta filter without converting any float values.
+function unshuffle(bytes,offset,count,width){
+ const out=new Uint8Array(count*width);
+ for(let lane=0;lane<width;lane++){
+   let value=0;
+   for(let j=lane;j<out.length;j+=width)out[j]=value+=bytes[offset++];
+ }
+ return out.buffer;
+}
+// QR links use their actual walking coordinates. A fixed camera (including
+// overhead views) starts from its subject instead of a generic village centre.
+function firstView(part){
+ const [,at,ortho]=shots[mode];
+ const x=startAt?.x??at[0],z=-(startAt?.y??at[1]);
+ if(part.kind==='district'){
+   if(!startAt&&ortho)return true;
+   // Keep both sides of the boundary present at the bridge and the shrine.
+   if(part.x<0)return x<-24;
+   if(part.x>70)return x>54;
+   return x>=-59&&x<=86;
+ }
+ if(part.kind==='statues')return Math.abs(x+51)<12&&z< -24;
+ if(part.kind==='lotus'){
+   if(part.x>0)return x>=-40&&x<=42&&z<25;
+   return Math.hypot(x-part.x,z-part.z)<17;
+ }
+ if(part.kind==='canopy')return Math.hypot(x-part.x,z-part.z)<18;
+ return false;
+}
+const initialParts=villageFiles.details.filter(firstView);
+async function fetchVillage(){
+ const {base,rawSize}=villageFiles;
+ const first=[...base,...initialParts],sizes=first.map(()=>0);
+ const total=first.reduce((sum,part)=>sum+part.bytes,0);
+ const glb=new Uint8Array(rawSize);
+ const packets=await Promise.all(first.map(async(part,i)=>{
+   const bytes=await download(part,done=>{
+     sizes[i]=done;
+     msg.textContent='正在加载视点周围　'+Math.floor(100*sizes.reduce((a,b)=>a+b)/total)+'%';
    });
-   await workers(images,(f,raw)=>{
-     for(const [off,start,end] of f.spans)glb.set(raw.subarray(start,end),off);
-   });
-   pending=false;
-   msg.textContent='正在准备场景与材质…';
-   return glb.buffer;
- }catch(error){controller.abort();throw error}
+   if(i>=base.length)return bytes;
+   glb.set(await inflate(bytes),part.offset);
+ }));
+ msg.textContent='正在准备漫游…';
+ const length=new DataView(glb.buffer).getUint32(12,true);
+ const {accessors,bufferViews}=JSON.parse(decoder.decode(glb.subarray(20,20+length)));
+ for(const {bufferView,count} of accessors){
+   const {byteOffset,byteLength}=bufferViews[bufferView],offset=28+length+byteOffset;
+   glb.set(new Uint8Array(unshuffle(glb,offset,count,byteLength/count)),offset);
+ }
+ root=(await new T.GLTFLoader().parseAsync(glb.buffer,'')).scene;
+ for(const [i,part] of initialParts.entries()){
+   await applyPacket(part,await inflate(packets[base.length+i]));
+ }
+}
+
+function refineMesh(bytes,offset,[node,primitive,vertices,faces,indexSize,keys]){
+ const object=root.children[node];
+ const mesh=object.isMesh?object:object.children[primitive];
+ const geometry=new T.BufferGeometry();
+ for(const key of keys){
+   const name={POSITION:'position',NORMAL:'normal',TEXCOORD_0:'uv',COLOR_0:'color'}[key];
+   const dim=mesh.geometry.attributes[name].itemSize;
+   const array=new Float32Array(unshuffle(bytes,offset,vertices,dim*4));
+   offset+=array.byteLength;
+   geometry.setAttribute(name,new T.BufferAttribute(array,dim));
+ }
+ const Index=indexSize===2?Uint16Array:Uint32Array;
+ const indices=new Index(unshuffle(bytes,offset,faces,indexSize*3));
+ geometry.setIndex(new T.BufferAttribute(indices,1));
+ geometry.computeBoundingSphere();
+ mesh.geometry.dispose();mesh.geometry=geometry;
+ return offset+indices.byteLength;
+}
+function refineLeaves(bytes,offset,[node,count]){
+ const mesh=root.children[node];
+ const trs=new Float32Array(bytes.buffer,offset,count*10);
+ const pos=new T.Vector3(),q=new T.Quaternion(),scale=new T.Vector3(),matrix=new T.Matrix4();
+ const matrices=new Float32Array(count*16);
+ for(let i=0;i<count;i++){
+   pos.fromArray(trs,i*3);q.fromArray(trs,3*count+i*4);scale.fromArray(trs,7*count+i*3);
+   matrix.compose(pos,q,scale).toArray(matrices,i*16);
+ }
+ mesh.dispose();
+ mesh.instanceMatrix=new T.InstancedBufferAttribute(matrices,16);
+ mesh.count=count;mesh.boundingSphere=mesh.boundingBox=null;
+ return offset+trs.byteLength;
+}
+async function refineTexture(maps,data){
+ const blob=new Blob([data],{type:'image/webp'});
+ let image;
+ if(typeof createImageBitmap==='function'){
+   try{image=await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'})}
+   catch{/* Older WebKit versions may reject bitmap options. */}
+ }
+ if(!image){
+   image=new Image();image.src=URL.createObjectURL(blob);
+   try{await image.decode()}finally{URL.revokeObjectURL(image.src)}
+ }
+ const small=new Set();
+ for(const texture of maps){
+   small.add(texture.image);
+   texture.dispose();texture.image=image;texture.needsUpdate=true;
+ }
+ for(const old of small)old.close?.();
+}
+async function applyPacket(part,bytes,maps){
+ const length=new DataView(bytes.buffer).getUint32(0,true);
+ let offset=4+length;
+ const records=JSON.parse(decoder.decode(bytes.subarray(4,offset)));
+ let time=performance.now();
+ for(const record of records){
+   if(maps&&!ready)return;
+   if(part.kind==='texture'){
+     const [id,size]=record;
+     await refineTexture(maps.get('zmt-'+id),bytes.subarray(offset,offset+size));
+     offset+=size;
+   }else if(record.length===2)offset=refineLeaves(bytes,offset,record);
+   else offset=refineMesh(bytes,offset,record);
+   if(performance.now()-time>7){
+     await new Promise(resolve=>setTimeout(resolve,0));
+     time=performance.now();
+   }
+ }
+ if(offset!==bytes.length)throw Error('细节数据长度异常');
+}
+
+async function loadDetails(){
+ if(!ready)return;
+ const maps=new Map();
+ root.traverse(obj=>{
+   if(!obj.isMesh)return;
+   for(const texture of [obj.material.map,obj.material.normalMap,obj.material.emissiveMap]){
+     if(!texture)continue;
+     if(!maps.has(texture.name))maps.set(texture.name,new Set());
+     maps.get(texture.name).add(texture);
+   }
+ });
+ const pending=villageFiles.details.filter(p=>!initialParts.includes(p)),failed=[];
+ detailProgress.max=pending.reduce((sum,f)=>sum+f.bytes,0);
+ detailProgress.value=0;detailProgress.hidden=false;
+ // A full shadow pass includes every tree in the village. Batch these passes
+ // during bursts, then refresh once more when the last packet is ready.
+ let paint,shadowDirty=false,lastShadow=0;
+ function refresh(){
+   paint=null;
+   if(!ready)return;
+   if(shadowDirty&&(!pending.length||performance.now()-lastShadow>=850)){
+     renderer.shadowMap.needsUpdate=true;
+     lastShadow=performance.now();shadowDirty=false;
+   }
+   repaint();
+ }
+ // Every packet remains queued, even at rest. Position and direction only
+ // influence which one goes next.
+ // Loading data never moves the camera or changes the active route.
+ function nextPart(){
+   const view=pilot.view()||camera;
+   const dir=view.getWorldDirection(new T.Vector3());
+   const {x,z}=view.isOrthographicCamera
+     ?view.position.clone().addScaledVector(dir,-view.position.y/dir.y)
+     :view.position;
+   function priority(p){
+     const dx=p.x-x,dz=p.z-z,distance=Math.hypot(dx,dz);
+     const ahead=dx*dir.x+dz*dir.z;
+     const surface=p.kind==='district'?-65:p.kind==='lotus'?-21:0;
+     const interior=p.kind==='statues'?(distance>35?40:-14):0;
+     return distance-.47*ahead+surface+interior;
+   }
+   pending.sort((a,b)=>priority(a)-priority(b));
+   return pending.shift();
+ }
+ async function worker(){
+   while(ready&&pending.length){
+     const part=nextPart();
+     try{
+       const data=await download(part);
+       if(!ready)return;
+       await applyPacket(part,part.kind==='texture'?data:await inflate(data),maps);
+       detailProgress.value+=part.bytes;
+       shadowDirty||=part.kind!=='texture';
+       if(!paint)paint=requestAnimationFrame(refresh);
+     }catch(error){
+       console.warn('细节加载失败',part.path,error);
+       failed.push(part);
+     }
+   }
+ }
+ async function run(){
+   retryDetail.hidden=true;detailProgress.hidden=false;
+   await Promise.all([worker(),worker()]);
+   if(shadowDirty&&!paint)paint=requestAnimationFrame(refresh);
+   detailProgress.hidden=true;
+   retryDetail.hidden=!ready||!failed.length;
+ }
+ retryDetail.onclick=()=>{pending.push(...failed.splice(0));run()};
+ await run();
 }
 
 async function init(){
@@ -6694,7 +6874,7 @@ async function init(){
  renderer=new T.WebGLRenderer({canvas:cv,context:ctx,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(1.4,devicePixelRatio));renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
- root=(await new T.GLTFLoader().parseAsync(await fetchVillage(), '')).scene;
+ await fetchVillage();
  scene=new T.Scene();scene.add(root);
  root.traverse(o=>{if(o.isMesh){
    o.castShadow=true;o.receiveShadow=true;
@@ -6720,6 +6900,7 @@ async function init(){
  if(startAt)pilot.startWalk(startAt);
  window.addEventListener('resize',()=>{if(ready)fit()});
  cv.addEventListener('webglcontextlost',loadFailed);
+ requestAnimationFrame(()=>requestAnimationFrame(loadDetails));
 }
 window.addEventListener('hashchange',()=>{const id=views.findIndex(v=>v[0]===location.hash.slice(1));if(ready&&id>=0)show(id)});
 function startViewer(){
